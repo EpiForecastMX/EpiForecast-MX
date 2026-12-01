@@ -35,15 +35,16 @@ Prevalece sobre la frase «El paso siguiente usa la semana fuente 45» del check
 de los 148 del runner, 147 `INCOMPLETE` y Obesidad `PASS`, y emisión Covid-19 `2026-W45`, con las 148 observaciones en
 DVC y `dvc push` hecho) y Dashboard PR #165 (`88c21370`: vistas W45, radar `2026-w45`, EpiBot). **La base del paso
 siguiente (semana fuente 46)** es `planes/oneplus_actualizacion_2026-10-01/sesion_20261002T141558/ingestion_observado_W45/candidato_completo/`
-(sha256 `7d2679f06d48399bb4b60c30a143dec7b16516dd5245b8fdd96b258d92db8cec`). Pendiente: el índice RAG del Dashboard no
-cubre el corpus W45 porque la API de embeddings de Gemini responde 402; hasta reconstruirlo (`npm run rag:build`) falla
-`deploy:verify` y el build de Netlify falla cerrado. Estado y evidencia: `planes/boletin_2026_sem45_2026-11-26/ESTADO.md`.
+(sha256 `7d2679f06d48399bb4b60c30a143dec7b16516dd5245b8fdd96b258d92db8cec`). El índice RAG del Dashboard ya cubre
+el corpus W45 (PR #166, `4d33e63f`, 28-nov) y el sitio servido incluye el boletín 45 desde el despliegue del 30-nov-2026
+(ver la sección siguiente). Estado y evidencia: `planes/boletin_2026_sem45_2026-11-26/ESTADO.md`.
 
-## Sitio y EpiBot (repositorio Dashboard): checkpoint 24/25-nov-2026
+## Sitio y EpiBot (repositorio Dashboard): desplegado el 30-nov-2026
 
-En `EpiForecast-IMSS-Dashboard`, **lo servido** (sitio y EpiBot) es el PR #112 (`edbff2c`); **integrados y sin desplegar**,
-los PR #113 a #131 (`main` `01604977`): no hay despliegues desde el 24-nov-2026 y, según el autor, Netlify no tendrá
-servicio hasta el 1-dic-2026. Incluyen el EpiBot conversacional y agéntico (calculadora determinista, preguntas compuestas,
+En `EpiForecast-IMSS-Dashboard`, **lo servido** (sitio y EpiBot) es `main` `6c469f20` (PR #113 a #171, `app.js?v=281`),
+desplegado el 30-nov-2026 tras reponer los créditos de Netlify (del 24 al 29-nov los builds salieron «Skipped» por consumo
+de la cuenta); verificado en vivo por contenido (catálogo, boletín 45, `knowledge.json` y `rag_index.json` byte-idénticos,
+función `rag` con `gemini:true`). Los PR #113 a #131 incluyen el EpiBot conversacional y agéntico (calculadora determinista, preguntas compuestas,
 planificador detrás de `?agente=1`, verificador de cifras e interruptor ante el 402 de la API de Gemini), el sistema común
 de gráficas, la galería con tema oscuro y las áreas clínicas con iconos. Reglas para agentes: sección «EpiBot y sitio:
 checkpoint 24/25-nov-2026» del `CLAUDE.md` del Dashboard. Del lado del backend, el cambio de este tema fue el PR #104
