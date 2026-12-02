@@ -99,7 +99,7 @@ def test_escribe_en_el_destino_recibido(destino: Path) -> None:
 
     for nombre in ("index.html", "novedades.html"):
         html = (destino / nombre).read_text(encoding="utf-8")
-        assert "Edición de la semana 31, 2026" in html
+        assert "Boletín 31 · 2026" in html
         assert "Edición de la semana 27, 2026" not in html
 
 
@@ -326,7 +326,7 @@ def test_reaplicar_la_semana_no_anade_ni_reescribe_y_no_lee_tableau(
         "Ya contamos con la semana epidemiológica 39 de 2026"
     ) == 1
     assert items[0]["iso"] == "2026-10-14" and len(items) == 3
-    assert "Edición de la semana 39, 2026" in primero[1].decode()
+    assert "Boletín 39 · 2026" in primero[1].decode()
 
 
 def test_obesidad_publicada_entra_en_la_paridad_y_en_la_nota(tmp_path: Path) -> None:
@@ -459,8 +459,13 @@ PORTADA_REDISENO = """<!DOCTYPE html>
 """
 
 
+PORTADA_BOLETIN = PORTADA_REDISENO.replace("Edición de la semana 27, 2026", "Boletín 27 · 2026")
+
+
 @pytest.mark.parametrize(
-    "portada", [PORTADA, PORTADA_REDISENO], ids=["formato-anterior", "rediseno"]
+    "portada",
+    [PORTADA, PORTADA_REDISENO, PORTADA_BOLETIN],
+    ids=["formato-anterior", "rediseno", "cabecera-boletin"],
 )
 def test_el_generador_acepta_la_portada_anterior_y_la_del_rediseno(
     tmp_path: Path, portada: str
@@ -472,16 +477,20 @@ def test_el_generador_acepta_la_portada_anterior_y_la_del_rediseno(
     _escribe_news(tmp_path, [item, CALASS, W27])
     bump_static_html(data, item, tmp_path)
     nueva = (tmp_path / "index.html").read_text(encoding="utf-8")
-    assert "Edición de la semana 31, 2026" in nueva
+    assert "Boletín 31 · 2026" in nueva
     bloque = nueva[nueva.index('id="newsBannerRow"') :]
     assert "semana epidemiológica 31 de 2026" in bloque[: bloque.index("news-mini-list")]
     # Fuera del bloque y del dateline, nada cambia.
     fuera = lambda h: re.sub(  # noqa: E731
-        r'(<div class="news-banner-row" id="newsBannerRow">).*?(\n {8}</div>)',
-        r"\1\2",
-        h,
-        flags=re.S,
-    ).replace("semana 31, 2026", "semana 27, 2026")
+        r"(?:Edición de la semana \d+, |Boletín \d+ · )\d{4}",
+        "CABECERA",
+        re.sub(
+            r'(<div class="news-banner-row" id="newsBannerRow">).*?(\n {8}</div>)',
+            r"\1\2",
+            h,
+            flags=re.S,
+        ),
+    )
     assert fuera(nueva) == fuera(portada)
     # Idempotente: reaplicar no cambia nada.
     bump_static_html(data, item, tmp_path)
@@ -523,7 +532,7 @@ def test_bump_escribe_el_archivo_y_es_idempotente(tmp_path: Path) -> None:
     bump_static_html(data, item, tmp_path)
     nov = (tmp_path / "novedades.html").read_text(encoding="utf-8")
     assert nov.count('<article class="arch-item') == 3
-    assert "Edición de la semana 31, 2026" in nov
+    assert "Boletín 31 · 2026" in nov
     bump_static_html(data, item, tmp_path)
     assert (tmp_path / "novedades.html").read_text(encoding="utf-8") == nov
 
