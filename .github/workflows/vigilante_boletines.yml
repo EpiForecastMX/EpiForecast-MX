@@ -1,0 +1,83 @@
+# .github/workflows/vigilante_boletines.yml
+#
+# Vigilante del carril de boletines (mesa del 1-dic-2026). El scraper sólo avisaba al encontrar un
+# boletín nuevo; si no corría o el sitio se quedaba atrás, nadie se enteraba. Una vez al día evalúa
+# scripts/vigilante_boletines.py y, si hay alertas, abre (o comenta) un issue «Vigilante de
+# boletines»; cuando todo vuelve a estar en orden, lo cierra. No descarga, no procesa ni publica.
+
+name: Vigilante de boletines
+
+on:
+  schedule:
+    - cron: "41 15 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+  issues: write
+
+concurrency:
+  group: vigilante-boletines
+  cancel-in-progress: false
+
+jobs:
+  vigilar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TITULO: "Vigilante de boletines"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Reunir entradas
+        run: |
+          gh run list --workflow scrape_boletines.yml --branch main --limit 20 \
+            --json conclusion,status,createdAt,updatedAt > /tmp/runs.json
+          curl -fsS --retry 3 "https://epiforecast.mx/assets/boletin/actual.json" -o /tmp/actual.json
+
+      - name: Evaluar
+        id: evaluar
+        run: |
+          set +e
+          python scripts/vigilante_boletines.py --runs /tmp/runs.json \
+            --registry data/registry.json --actual /tmp/actual.json --salida /tmp/alertas.txt \
+            --horas-scraper 72 --horas-sitio 48
+          rc=$?
+          echo "rc=$rc" >> "$GITHUB_OUTPUT"
+          [ "$rc" -eq 1 ] && exit 1
+          exit 0
+
+      - name: Abrir o comentar el issue
+        if: steps.evaluar.outputs.rc == '2'
+        run: |
+          NUM=$(gh issue list --state open --search "in:title \"$TITULO\"" --json number,title \
+            -q "[.[] | select(.title == \"$TITULO\")][0].number")
+          {
+            echo "Alertas del $(date -u '+%Y-%m-%d %H:%M') UTC:"
+            echo
+            sed 's/^/- /' /tmp/alertas.txt
+            echo
+            echo "Corrida: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          } > /tmp/cuerpo.md
+          if [ -n "$NUM" ]; then
+            gh issue comment "$NUM" --body-file /tmp/cuerpo.md
+          else
+            gh issue create --title "$TITULO" --body-file /tmp/cuerpo.md
+          fi
+
+      - name: Cerrar el issue si ya no hay alertas
+        if: steps.evaluar.outputs.rc == '0'
+        run: |
+          NUM=$(gh issue list --state open --search "in:title \"$TITULO\"" --json number,title \
+            -q "[.[] | select(.title == \"$TITULO\")][0].number")
+          if [ -n "$NUM" ]; then
+            gh issue close "$NUM" --comment "Sin alertas el $(date -u '+%Y-%m-%d %H:%M') UTC."
+          fi

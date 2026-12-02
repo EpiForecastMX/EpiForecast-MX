@@ -55,7 +55,9 @@ def captura_get(monkeypatch):
 def test_la_descarga_va_con_user_agent_de_navegador(tmp_path: Path, captura_get) -> None:
     """El 403 venia de aqui: sin este encabezado, gob.mx rechaza la descarga."""
     llamadas, _ = captura_get
-    sb.download_pdf("https://example.test/sem31.pdf", tmp_path / "2026_sem31.pdf")
+    sb.download_pdf(
+        "https://www.gob.mx/cms/uploads/attachment/file/1/sem31.pdf", tmp_path / "2026_sem31.pdf"
+    )
 
     headers = llamadas[0]["kwargs"]["headers"]
     assert "Mozilla/5.0" in headers["User-Agent"]
@@ -69,7 +71,7 @@ def test_selenium_y_la_descarga_declaran_el_mismo_agente() -> None:
 
 def test_guarda_el_pdf_cuando_la_respuesta_es_valida(tmp_path: Path, captura_get) -> None:
     dest = tmp_path / "2026_sem31.pdf"
-    sb.download_pdf("https://example.test/sem31.pdf", dest)
+    sb.download_pdf("https://www.gob.mx/cms/uploads/attachment/file/1/sem31.pdf", dest)
 
     assert dest.read_bytes() == PDF_OK
 
@@ -81,7 +83,7 @@ def test_una_respuesta_que_no_es_pdf_no_deja_archivo(tmp_path: Path, captura_get
     dest = tmp_path / "2026_sem31.pdf"
 
     with pytest.raises(sb.NotAPdfError):
-        sb.download_pdf("https://example.test/sem31.pdf", dest)
+        sb.download_pdf("https://www.gob.mx/cms/uploads/attachment/file/1/sem31.pdf", dest)
 
     assert not dest.exists()
 
@@ -92,7 +94,7 @@ def test_una_respuesta_truncada_no_deja_archivo(tmp_path: Path, captura_get) -> 
     dest = tmp_path / "2026_sem31.pdf"
 
     with pytest.raises(sb.NotAPdfError):
-        sb.download_pdf("https://example.test/sem31.pdf", dest)
+        sb.download_pdf("https://www.gob.mx/cms/uploads/attachment/file/1/sem31.pdf", dest)
 
     assert not dest.exists()
 
@@ -103,7 +105,7 @@ def test_un_error_http_no_deja_archivo(tmp_path: Path, captura_get) -> None:
     dest = tmp_path / "2026_sem31.pdf"
 
     with pytest.raises(sb.requests.HTTPError):
-        sb.download_pdf("https://example.test/sem31.pdf", dest)
+        sb.download_pdf("https://www.gob.mx/cms/uploads/attachment/file/1/sem31.pdf", dest)
 
     assert not dest.exists()
 
@@ -119,7 +121,7 @@ def test_nunca_sobrevive_el_archivo_temporal(tmp_path: Path, captura_get, cuerpo
     dest = tmp_path / "2026_sem31.pdf"
 
     with contextlib.suppress(Exception):
-        sb.download_pdf("https://example.test/sem31.pdf", dest)
+        sb.download_pdf("https://www.gob.mx/cms/uploads/attachment/file/1/sem31.pdf", dest)
 
     assert list(tmp_path.glob("*.part")) == []
 
@@ -132,6 +134,94 @@ def test_un_pdf_previo_sobrevive_a_una_descarga_fallida(tmp_path: Path, captura_
     caja["respuesta"] = _FakeResponse(b"<html>403</html>" + b" " * 2048)
 
     with pytest.raises(sb.NotAPdfError):
-        sb.download_pdf("https://example.test/sem31.pdf", dest)
+        sb.download_pdf("https://www.gob.mx/cms/uploads/attachment/file/1/sem31.pdf", dest)
 
     assert dest.read_bytes() == PDF_OK
+
+
+# ── Registro por (año, semana) y año sin depender del reloj (mesa del 1-dic-2026) ──
+
+
+@pytest.mark.parametrize(
+    ("fecha", "esperado"),
+    [
+        (sb.date(2026, 12, 2), (2026, 48)),
+        (sb.date(2027, 1, 2), (2026, 52)),
+        (sb.date(2026, 1, 3), (2025, 53)),
+        (sb.date(2026, 1, 4), (2026, 1)),
+    ],
+)
+def test_semana_mmwr(fecha, esperado) -> None:
+    assert sb.semana_mmwr(fecha) == esperado
+
+
+@pytest.mark.parametrize(
+    ("semana", "href", "hoy", "anio"),
+    [
+        # En enero la página aún lista el boletín 52 del año anterior.
+        (
+            "52",
+            "https://www.gob.mx/cms/uploads/attachment/file/1/sem52.pdf",
+            sb.date(2027, 1, 5),
+            2026,
+        ),
+        (
+            "01",
+            "https://www.gob.mx/cms/uploads/attachment/file/2/sem01.pdf",
+            sb.date(2027, 1, 12),
+            2027,
+        ),
+        # El nombre «SSAA» manda sobre el reloj.
+        (
+            "03",
+            "https://www.gob.mx/cms/uploads/attachment/file/3/Boletin-0326.pdf",
+            sb.date(2027, 1, 20),
+            2026,
+        ),
+        (
+            "46",
+            "https://www.gob.mx/cms/uploads/attachment/file/4/sem46.pdf",
+            sb.date(2026, 11, 30),
+            2026,
+        ),
+    ],
+)
+def test_el_anio_se_infiere_sin_depender_solo_del_reloj(semana, href, hoy, anio) -> None:
+    assert sb.infer_year(semana, href, hoy) == anio
+
+
+def test_el_registro_heredado_migra_a_claves_anio_semana() -> None:
+    heredado = {
+        "bulletins": {
+            "45": {"url": "u45", "filename": "2026_sem45.pdf"},
+            "2027-01": {"url": "u1", "filename": "2027_sem01.pdf"},
+        }
+    }
+    nuevo = sb.migrate_registry(heredado)
+    assert list(nuevo["bulletins"]) == ["2026-45", "2027-01"]
+    assert nuevo["bulletins"]["2026-45"]["url"] == "u45"
+    with pytest.raises(ValueError, match="sin año"):
+        sb.migrate_registry({"bulletins": {"07": {"filename": "raro.pdf"}}})
+
+
+def test_el_registro_del_repo_ya_usa_claves_anio_semana() -> None:
+    import json
+
+    claves = json.loads(Path(sb.REGISTRY_PATH).read_text(encoding="utf-8"))["bulletins"]
+    assert claves and all(sb.re.fullmatch(r"\d{4}-\d{2}", k) for k in claves)
+
+
+def test_no_descarga_fuera_de_gob_mx(tmp_path: Path, captura_get) -> None:
+    with pytest.raises(ValueError, match="gob.mx"):
+        sb.download_pdf("https://ejemplo.com/sem46.pdf", tmp_path / "x.pdf")
+    assert captura_get[0] == []
+
+
+def test_la_descarga_devuelve_sha256_y_bytes(tmp_path: Path, captura_get) -> None:
+    import hashlib
+
+    dest = tmp_path / "2026_sem46.pdf"
+    meta = sb.download_pdf("https://www.gob.mx/cms/uploads/attachment/file/1/sem46.pdf", dest)
+    assert meta["sha256"] == hashlib.sha256(dest.read_bytes()).hexdigest()
+    assert meta["bytes"] == dest.stat().st_size
+    assert "last_modified" in meta

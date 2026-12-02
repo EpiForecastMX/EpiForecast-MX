@@ -23,8 +23,9 @@ Variables de entorno (opcionales, para CI/CD):
     AWS_REGION       - Región AWS (default: us-east-1)
 
 Exit codes:
-    0 - Éxito (con o sin archivos nuevos)
-    1 - Error en el procesamiento
+    0 - Éxito: sin boletines nuevos, o con boletines nuevos y filas extraídas
+    1 - Error: también si hubo boletines nuevos y la extracción no dio filas (mesa del
+        1-dic-2026: antes devolvía 0 y el «verde» del workflow no probaba nada)
 """
 
 from datetime import UTC, datetime
@@ -300,25 +301,24 @@ def main(explicit_files: list[str] | None = None) -> int:
     # 5. Verificar que se generó el CSV y tiene datos
     extracted_csv = UPDATE_OUTPUT_DIR / "dataset_boletin_epidemiologico.csv"
     if not extracted_csv.exists():
-        log.warning("Pipeline no generó CSV de salida en: %s", extracted_csv)
-        log.info("Posible causa: PDFs con formato antiguo o incompatible (0 filas extraídas).")
+        log.error("Pipeline no generó CSV de salida en: %s", extracted_csv)
+        log.error(
+            "Hubo boletines nuevos y no se extrajo ninguna fila: se falla en vez de dar verde."
+        )
         shutil.rmtree(UPDATE_DIR, ignore_errors=True)
-        write_github_outputs(new_pdfs, 0)
-        return 0
+        return 1
 
     # Verificar que el CSV no esté vacío (solo headers o 0 filas)
     try:
         df_check = pd.read_csv(extracted_csv)
         if df_check.empty:
-            log.warning("CSV extraído tiene 0 filas. PDFs incompatibles o formato antiguo.")
+            log.error("CSV extraído tiene 0 filas con boletines nuevos: se falla.")
             shutil.rmtree(UPDATE_DIR, ignore_errors=True)
-            write_github_outputs(new_pdfs, 0)
-            return 0
-    except Exception:
-        log.warning("CSV extraído no se pudo leer. Saltando merge.")
+            return 1
+    except Exception as e:  # noqa: BLE001
+        log.error("CSV extraído no se pudo leer (%s): se falla.", e)
         shutil.rmtree(UPDATE_DIR, ignore_errors=True)
-        write_github_outputs(new_pdfs, 0)
-        return 0
+        return 1
 
     log.info("CSV extraído: %s (%d filas)", extracted_csv, len(df_check))
 

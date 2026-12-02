@@ -117,6 +117,8 @@ jobs:
 
       # ── 5. DVC add + push del dataset ──
       - name: Version dataset con DVC
+        # Sin boletines nuevos no se toca el consolidado (mesa del 1-dic-2026).
+        if: steps.process.outputs.files_processed != '0'
         env:
           AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
@@ -130,8 +132,8 @@ jobs:
           ROWS: ${{ steps.process.outputs.rows_added || '?' }}
           FILES: ${{ steps.process.outputs.files_processed || '?' }}
         run: |
-          git config user.name "Javier Rebull"
-          git config user.email "168046724+jrebull@users.noreply.github.com"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
           # Agregar archivos solo si existen
           [ -f data/processed/dataset_boletin_epidemiologico.csv.dvc ] && git add data/processed/dataset_boletin_epidemiologico.csv.dvc
