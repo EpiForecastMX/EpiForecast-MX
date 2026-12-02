@@ -125,6 +125,31 @@ def _sin_publicar(texto: str, ids: tuple[str, ...]) -> str:
     return texto
 
 
+# Retirados el 2-dic-2026 tras su FAIL prospectivo 4/4 (boletín 46). Los estados históricos
+# (86 publicados de A51) los tenían publicados: se reponen sólo en esas reconstrucciones.
+RETIRADOS_W46 = (
+    "diabetes_t1",
+    "diabetes_t2",
+    "cancer_cuerpo_utero_c54",
+    "cancer_pulmon_c33",
+    "linfoma_hodgkin_c81",
+    "leucemia_c91",
+)
+_RETIRO_W46 = "    lifecycle: trained\n    channels: []\n"
+
+
+def _republicar(texto: str, ids: tuple[str, ...]) -> str:
+    """Devuelve a ``published`` con sus canales los bloques retirados de ``ids``."""
+    for disease_id in ids:
+        cabeza, separador, resto = texto.partition(f"\n  - id: {disease_id}\n")
+        if not separador:
+            continue
+        bloque, siguiente, cola = resto.partition("\n  - id: ")
+        bloque = bloque.replace(_RETIRO_W46, f"    lifecycle: published\n    {_CANALES_C77}\n", 1)
+        texto = cabeza + separador + bloque + siguiente + cola
+    return texto
+
+
 def _diabetes_sin_publicar(texto: str) -> str:
     """Las pruebas C7.7 describen un solo release publicado: Diabetes vuelve a ``trained``."""
     texto = _sin_publicar(texto, ALTA_B44)
@@ -281,7 +306,7 @@ def registry_c77() -> Iterator[registry._Registry]:
 def yaml_sin_alta_b44(texto: str | None = None) -> str:
     """El yaml real (o ``texto``) con los 59 de alta_b44 devueltos a ``trained``."""
     texto = _YAML_REAL.read_text(encoding="utf-8") if texto is None else texto
-    return _sin_publicar(texto, ALTA_B44)
+    return _sin_publicar(_republicar(texto, RETIRADOS_W46), ALTA_B44)
 
 
 @contextmanager

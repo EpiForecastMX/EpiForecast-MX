@@ -22,8 +22,9 @@ def test_identidad_e_invisibilidad(disease_id: str, cie: tuple[str, ...], alias:
     assert registry.require(alias).id == disease_id
     assert spec.extraction_group == _GRUPO
     assert spec.exposure_source_id == "inegi_cpv2020_static"
-    assert spec.lifecycle == "published"
-    assert list(spec.channels) == ["web", "epibot", "reports"]
+    # Retirados en la semana 46 por veredicto prospectivo FAIL (decisión del autor, 1-dic-2026).
+    assert spec.lifecycle == "trained"
+    assert list(spec.channels) == []
     assert not spec.gallery_enabled
 
 

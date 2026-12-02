@@ -36,8 +36,6 @@ def test_el_contrato_separa_legacy_de_release():
     assert c.release == (
         "obesidad",
         "anorexia f50",
-        "diabetes tipo i",
-        "diabetes tipo ii",
         "hipertension arterial",
         "enfermedad isquemica del corazon",
         "enfermedad cerebrovascular",
@@ -50,15 +48,11 @@ def test_el_contrato_separa_legacy_de_release():
         "tumor maligno de la mama",
         "tumor maligno del cuello del utero",
         "tumor maligno de la prostata",
-        "tumor maligno del cuerpo del utero",
         "tumor maligno del ovario",
-        "tumor maligno de traquea bronquios y pulmon",
         "tumor maligno del estomago",
         "tumor maligno del colon y recto",
         "tumor maligno del higado y de las vias biliares intrahepaticas",
-        "linfoma de hodgkin",
         "linfoma no hodgkin",
-        "leucemia",
         "tumor maligno del esofago",
         "tumor maligno del pancreas",
         "tumores malignos del encefalo y otras partes del sistema nervioso central",
@@ -206,7 +200,6 @@ def test_el_contrato_separa_legacy_de_release():
         "calor_t67",
         "cancer_colon_c18",
         "cancer_cuello_utero_c53",
-        "cancer_cuerpo_utero_c54",
         "cancer_encefalo_c70",
         "cancer_esofago_c15",
         "cancer_estomago_c16",
@@ -216,7 +209,6 @@ def test_el_contrato_separa_legacy_de_release():
         "cancer_ovario_c56",
         "cancer_pancreas_c26",
         "cancer_prostata_c61",
-        "cancer_pulmon_c33",
         "cancer_rinon_c64",
         "candidiasis_b37",
         "cerebrovascular_i60",
@@ -232,8 +224,6 @@ def test_el_contrato_separa_legacy_de_release():
         "desnutricion_leve_e441",
         "desnutricion_moderada_e440",
         "desnutricion_severa_e40",
-        "diabetes_t1",
-        "diabetes_t2",
         "disparo_arma_corta_x72",
         "displasia_leve_n87",
         "displasia_severa_n87",
@@ -276,9 +266,7 @@ def test_el_contrato_separa_legacy_de_release():
         "leishmaniasis_cutanea_b551",
         "lepra_a30",
         "leptospirosis_a27",
-        "leucemia_c91",
         "linfogranuloma_a55",
-        "linfoma_hodgkin_c81",
         "linfoma_no_hodgkin_c82",
         "mal_del_pinto_a67",
         "meningitis_tuberculosa_a170",
@@ -537,9 +525,10 @@ def test_un_publicado_del_runner_ausente_del_consolidado_falla(tmp_path):
 def test_revisa_releases_falla_cerrado_sin_bundle_ni_estado(tmp_path):
     resultado = revisa_releases(tmp_path, ContratoCobertura.canonico())
     assert not resultado.pasa
-    assert len(resultado.problemas) == 148
+    assert len(resultado.problemas) == 142
     assert any("release obesidad" in p for p in resultado.problemas)
-    assert any("release diabetes tipo i:" in p for p in resultado.problemas)
+    assert any("release asma:" in p for p in resultado.problemas)
+    assert not any("release diabetes tipo i:" in p for p in resultado.problemas)
     assert any("release sifilis adquirida:" in p for p in resultado.problemas)
 
 

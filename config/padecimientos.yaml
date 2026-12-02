@@ -356,8 +356,10 @@ padecimientos:
     exposure_source_id: inegi_cpv2020_static
     # Publicada con OK del autor (5-nov-2026) desde su release, con validación prospectiva EN
     # CURSO (INCOMPLETE 0/4, W42-W45): nunca se representa como PASS. Sin Tableau, como Obesidad.
-    lifecycle: published
-    channels: [web, epibot, reports]
+    # Retirada el 2-dic-2026 por orden del autor: FAIL en su validación prospectiva 4/4
+    # (W42-W45, boletín 46). Release, observaciones y veredicto se conservan como evidencia.
+    lifecycle: trained
+    channels: []
     training_engines: []
     eligible_engines: []
     selection_policy: rolling_cv_baja_incidencia_v1
@@ -387,8 +389,10 @@ padecimientos:
     exposure_source_id: inegi_cpv2020_static
     # Publicada con OK del autor (5-nov-2026) desde su release, con validación prospectiva EN
     # CURSO (INCOMPLETE 0/4, W42-W45): nunca se representa como PASS. Sin Tableau, como Obesidad.
-    lifecycle: published
-    channels: [web, epibot, reports]
+    # Retirada el 2-dic-2026 por orden del autor: FAIL en su validación prospectiva 4/4
+    # (W42-W45, boletín 46). Release, observaciones y veredicto se conservan como evidencia.
+    lifecycle: trained
+    channels: []
     training_engines: []
     eligible_engines: []
     selection_policy: rolling_cv_v1
@@ -830,8 +834,10 @@ padecimientos:
     sex_breakdown: false
     # Serie desde 2023-W01. Publicada por orden del autor (8-nov-2026) tras superar la prueba de
     # 2026-W01..W41 de la política de historia corta; validación prospectiva en curso.
-    lifecycle: published
-    channels: [web, epibot, reports]
+    # Retirada el 2-dic-2026 por orden del autor: FAIL en su validación prospectiva 4/4
+    # (W42-W45, boletín 46). Release, observaciones y veredicto se conservan como evidencia.
+    lifecycle: trained
+    channels: []
     training_engines: []
     eligible_engines: []
     selection_policy: rolling_cv_historia_corta_2023_v1
@@ -892,8 +898,10 @@ padecimientos:
     exposure_source_id: inegi_cpv2020_static
     # Serie desde 2023-W01. Publicada por orden del autor (8-nov-2026) tras superar la prueba de
     # 2026-W01..W41 de la política de historia corta; validación prospectiva en curso.
-    lifecycle: published
-    channels: [web, epibot, reports]
+    # Retirada el 2-dic-2026 por orden del autor: FAIL en su validación prospectiva 4/4
+    # (W42-W45, boletín 46). Release, observaciones y veredicto se conservan como evidencia.
+    lifecycle: trained
+    channels: []
     training_engines: []
     eligible_engines: []
     selection_policy: rolling_cv_historia_corta_2023_v1
@@ -1014,8 +1022,10 @@ padecimientos:
     exposure_source_id: inegi_cpv2020_static
     # Serie desde 2023-W01. Publicada por orden del autor (8-nov-2026) tras superar la prueba de
     # 2026-W01..W41 de la política de historia corta; validación prospectiva en curso.
-    lifecycle: published
-    channels: [web, epibot, reports]
+    # Retirada el 2-dic-2026 por orden del autor: FAIL en su validación prospectiva 4/4
+    # (W42-W45, boletín 46). Release, observaciones y veredicto se conservan como evidencia.
+    lifecycle: trained
+    channels: []
     training_engines: []
     eligible_engines: []
     selection_policy: rolling_cv_historia_corta_2023_v1
@@ -1074,8 +1084,10 @@ padecimientos:
     exposure_source_id: inegi_cpv2020_static
     # Serie desde 2023-W01. Publicada por orden del autor (8-nov-2026) tras superar la prueba de
     # 2026-W01..W41 de la política de historia corta; validación prospectiva en curso.
-    lifecycle: published
-    channels: [web, epibot, reports]
+    # Retirada el 2-dic-2026 por orden del autor: FAIL en su validación prospectiva 4/4
+    # (W42-W45, boletín 46). Release, observaciones y veredicto se conservan como evidencia.
+    lifecycle: trained
+    channels: []
     training_engines: []
     eligible_engines: []
     selection_policy: rolling_cv_historia_corta_2023_v1
