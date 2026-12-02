@@ -1,0 +1,6 @@
+outs:
+- md5: 594f903f10972962831513151df32498.dir
+  size: 32109780
+  nfiles: 20
+  hash: md5
+  path: iaas_sc_1d48e18ef55e

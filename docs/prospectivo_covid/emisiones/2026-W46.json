@@ -1,0 +1,42 @@
+{
+ "schema": "emision_referencias.v1",
+ "disease_id": "covid_19",
+ "origen": [
+  2026,
+  46
+ ],
+ "dato_ultimo": 52,
+ "objetivos": [
+  [
+   2026,
+   47
+  ],
+  [
+   2026,
+   48
+  ],
+  [
+   2026,
+   49
+  ],
+  [
+   2026,
+   50
+  ]
+ ],
+ "ultimo": [
+  52,
+  52,
+  52,
+  52
+ ],
+ "lag52": [
+  45.0,
+  32.0,
+  25.0,
+  24.0
+ ],
+ "raw_sha256": "97ba758599ae0a67fa4ae5cb0248347a15cbd4d77e7045eb3b16589f053d8e26",
+ "dataset_id": "covid_19_ad8f59d90535",
+ "nota": "Emitido antes de recibir el boletín 47. El dato de W46 puede revisarse; se conserva tal cual."
+}

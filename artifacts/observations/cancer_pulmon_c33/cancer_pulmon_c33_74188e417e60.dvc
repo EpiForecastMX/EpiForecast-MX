@@ -1,0 +1,6 @@
+outs:
+- md5: e2fc50865120397f2825f256b0bcaffc.dir
+  size: 11804400
+  nfiles: 20
+  hash: md5
+  path: cancer_pulmon_c33_74188e417e60

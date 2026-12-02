@@ -1,0 +1,6 @@
+outs:
+- md5: 1bb2ed8e6ec14c06a9c33143a7587153.dir
+  size: 15406033
+  nfiles: 20
+  hash: md5
+  path: cancer_cuello_utero_c53_4642303dadc8

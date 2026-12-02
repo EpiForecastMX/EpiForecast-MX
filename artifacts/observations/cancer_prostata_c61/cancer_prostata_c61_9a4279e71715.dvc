@@ -1,0 +1,6 @@
+outs:
+- md5: 52f13db5421d21bba358916d39a74c42.dir
+  size: 6081311
+  nfiles: 20
+  hash: md5
+  path: cancer_prostata_c61_9a4279e71715

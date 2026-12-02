@@ -1,0 +1,6 @@
+outs:
+- md5: 3c7f271d1645796cae990666afff6beb.dir
+  size: 11718923
+  nfiles: 20
+  hash: md5
+  path: cancer_pancreas_c26_216804736a55
