@@ -28,6 +28,21 @@ que terminaban dejando el checkout en una rama de trabajo.
 
 # CLAUDE.md: Guia de Desarrollo EpiForecast-MX
 
+## Paso semanal vigente: boletín 46 y retiro de seis — 1-dic-2026
+
+Prevalece sobre la sección del boletín 45 y sobre los conteos «152 en el sitio / 148 del runner». El boletín 46
+(`2026_sem46.pdf`, sha256 `a19acfc4…8b18594`, en gob.mx desde el 30-nov-2026 20:08Z según `Last-Modified`) dejó a
+los 148 del runner en 118 `INCOMPLETE`, 13 `PASS`, 11 `CONTROL_ONLY` y seis `FAIL` (diabetes tipo I y II, tumor maligno del cuerpo
+del útero, de tráquea, bronquios y pulmón, linfoma de Hodgkin y leucemia). Por decisión del autor («Retirar los 6 y
+publicar») los seis quedan **retirados hacia adelante** (`lifecycle: trained`, `channels: []`, puntero
+`active=False`), conservando release, observaciones (`dvc push` hecho) y veredicto. Publicados: **146 en el sitio y
+142 del runner**. Base del paso siguiente (semana fuente 47):
+`planes/oneplus_actualizacion_2026-10-01/sesion_20261002T141558/ingestion_observado_W46/candidato_completo/`
+(sha256 `6d5af8de08af588de086f0adcf769aa3e9de5e8dec6cb09f28a50ea4b6a677d4`). En el radar 2026-w46, dos totales
+impresos «######» (IAAS y gingivitis, acumulado 2025) se suplen con la suma de las 32 entidades por disposición del
+autor, acotada al sha256 del PDF. Métricas, decisiones y evidencia: `planes/boletin_2026_sem46_2026-12-01/`; plan de
+la mesa sobre el automatismo (fases B y C, no iniciadas): `planes/mesa_semana46_2026-12-01/PLAN_CONSOLIDADO.md`.
+
 ## Paso semanal vigente: boletín 45 integrado (28-nov-2026)
 
 Prevalece sobre la frase «El paso siguiente usa la semana fuente 45» del checkpoint alta_b44. El boletín 45
