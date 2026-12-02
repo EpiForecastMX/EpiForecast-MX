@@ -224,6 +224,15 @@
       "url": "https://www.gob.mx/cms/uploads/attachment/file/1117557/sem45.pdf",
       "filename": "2026_sem45.pdf",
       "downloaded_at": "2026-11-25T03:21:57.639518+00:00"
+    },
+    "2026-46": {
+      "url": "https://www.gob.mx/cms/uploads/attachment/file/1118654/sem46.pdf",
+      "filename": "2026_sem46.pdf",
+      "first_seen_at": "2026-12-02T07:01:18.436868+00:00",
+      "downloaded_at": "2026-12-02T07:01:18.709533+00:00",
+      "sha256": "a19acfc41fdfabc3f7d15cd4894097a3166cabf1de70ddd8029f9b74c8b18594",
+      "bytes": 2487209,
+      "last_modified": "Mon, 30 Nov 2026 20:08:44 GMT"
     }
   }
 }
