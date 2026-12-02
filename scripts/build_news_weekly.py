@@ -432,7 +432,7 @@ def _items_para_el_banner(dashboard: Path, item: dict[str, Any]) -> list[dict[st
 
 
 def bump_static_html(data: dict[str, Any], item: dict[str, Any], dashboard: Path) -> None:
-    """Datelines 'Edición de la semana N, AAAA' + fallback estático completo del banner.
+    """Datelines 'Boletín N · AAAA' + fallback estático completo del banner.
 
     `dashboard` es obligatorio. Antes se ignoraba la ruta recibida por `main` y se
     escribia sobre la constante global, de modo que `news.json` iba al destino pedido
@@ -452,8 +452,10 @@ def bump_static_html(data: dict[str, Any], item: dict[str, Any], dashboard: Path
         if not p.exists():
             continue
         html = p.read_text(encoding="utf-8")
+        # Cabecera «Boletín N · AAAA» (mesa del 1-dic-2026); acepta la forma anterior
+        # «Edición de la semana N, AAAA» para que un sitio sin migrar también se actualice.
         html = re.sub(
-            r"Edición de la semana \d+, \d{4}", f"Edición de la semana {wk}, {year}", html
+            r"(?:Edición de la semana \d+, |Boletín \d+ · )\d{4}", f"Boletín {wk} · {year}", html
         )
         if name == "novedades.html":
             html = reescribe_archivo(html, _items_para_el_banner(dashboard, item))
