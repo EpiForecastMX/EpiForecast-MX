@@ -117,6 +117,8 @@ jobs:
 
       # ── 5. DVC add + push del dataset ──
       - name: Version dataset con DVC
+        # Sin boletines nuevos no se toca el consolidado (mesa del 1-dic-2026).
+        if: steps.process.outputs.files_processed != '0'
         env:
           AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}

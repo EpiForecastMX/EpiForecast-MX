@@ -1,226 +1,226 @@
 {
   "bulletins": {
-    "02": {
-      "url": "https://www.gob.mx/cms/uploads/attachment/file/1051875/sem02.pdf",
-      "filename": "2026_sem02.pdf",
-      "downloaded_at": "2026-02-04T04:45:29.531566+00:00"
-    },
-    "01": {
+    "2026-01": {
       "url": "https://www.gob.mx/cms/uploads/attachment/file/1049391/sem01.pdf",
       "filename": "2026_sem01.pdf",
       "downloaded_at": "2026-02-04T04:45:29.531816+00:00"
     },
-    "03": {
+    "2026-02": {
+      "url": "https://www.gob.mx/cms/uploads/attachment/file/1051875/sem02.pdf",
+      "filename": "2026_sem02.pdf",
+      "downloaded_at": "2026-02-04T04:45:29.531566+00:00"
+    },
+    "2026-03": {
       "url": "https://www.gob.mx/cms/uploads/attachment/file/1054461/Boletin-0326.pdf",
       "filename": "2026_sem03.pdf",
       "downloaded_at": "2026-02-05T05:59:18.636186+00:00"
     },
-    "04": {
+    "2026-04": {
       "url": "https://www.gob.mx/cms/uploads/attachment/file/1055668/sem04.pdf",
       "filename": "2026_sem04.pdf",
       "downloaded_at": "2026-02-09T20:31:21.498888+00:00"
     },
-    "05": {
+    "2026-05": {
       "url": "https://www.gob.mx/cms/uploads/attachment/file/1057413/sem05.pdf",
       "filename": "2026_sem05.pdf",
       "downloaded_at": "2026-02-16T20:20:01.329981+00:00"
     },
-    "06": {
+    "2026-06": {
       "url": "https://www.gob.mx/cms/uploads/attachment/file/1058788/sem06.pdf",
       "filename": "2026_sem06.pdf",
       "downloaded_at": "2026-02-23T20:36:15.042705+00:00"
     },
-    "07": {
+    "2026-07": {
       "url": "https://www.gob.mx/cms/uploads/attachment/file/1060496/sem07.pdf",
       "filename": "2026_sem07.pdf",
       "downloaded_at": "2026-03-03T20:23:43.631650+00:00"
     },
-    "08": {
+    "2026-08": {
       "url": "https://www.gob.mx/cms/uploads/attachment/file/1064305/Boletin-0826.pdf",
       "filename": "2026_sem08.pdf",
       "downloaded_at": "2026-03-11T20:25:00.695260+00:00"
     },
-    "09": {
+    "2026-09": {
       "url": "https://www.gob.mx/cms/uploads/attachment/file/1065839/sem09.pdf",
       "filename": "2026_sem09.pdf",
       "downloaded_at": "2026-03-19T20:27:57.592685+00:00"
     },
-    "10": {
+    "2026-10": {
       "url": "https://www.gob.mx/cms/uploads/attachment/file/1067121/Boletin-102026.pdf",
       "filename": "2026_sem10.pdf",
       "downloaded_at": "2026-03-25T20:30:17.127685+00:00"
     },
-    "11": {
+    "2026-11": {
       "url": "https://www.gob.mx/cms/uploads/attachment/file/1068895/Boletin-1126.pdf",
       "filename": "2026_sem11.pdf",
       "downloaded_at": "2026-04-01T20:35:35.521523+00:00"
     },
-    "12": {
+    "2026-12": {
       "url": "https://www.gob.mx/cms/uploads/attachment/file/1069714/Boletin-1226.pdf",
       "filename": "2026_sem12.pdf",
       "downloaded_at": "2026-04-07T20:37:02.622908+00:00"
     },
-    "13": {
+    "2026-13": {
       "url": "https://www.gob.mx/cms/uploads/attachment/file/1070919/sem13.pdf",
       "filename": "2026_sem13.pdf",
       "downloaded_at": "2026-04-14T20:43:08.916067+00:00"
     },
-    "14": {
+    "2026-14": {
       "url": "https://www.gob.mx/cms/uploads/attachment/file/1072489/sem14.pdf",
       "filename": "2026_sem14.pdf",
       "downloaded_at": "2026-04-21T20:40:52.962616+00:00"
     },
-    "15": {
+    "2026-15": {
       "url": "https://www.gob.mx/cms/uploads/attachment/file/1074161/sem15.pdf",
       "filename": "2026_sem15.pdf",
       "downloaded_at": "2026-04-29T20:53:17.428899+00:00"
     },
-    "16": {
+    "2026-16": {
       "url": "https://www.gob.mx/cms/uploads/attachment/file/1076715/sem16.pdf",
       "filename": "2026_sem16.pdf",
       "downloaded_at": "2026-05-06T21:02:50.278877+00:00"
     },
-    "17": {
+    "2026-17": {
       "url": "https://www.gob.mx/cms/uploads/attachment/file/1078144/Boletin-1726.pdf",
       "filename": "2026_sem17.pdf",
       "downloaded_at": "2026-05-13T21:17:24.880944+00:00"
     },
-    "18": {
+    "2026-18": {
       "url": "https://www.gob.mx/cms/uploads/attachment/file/1079562/sem18.pdf",
       "filename": "2026_sem18.pdf",
       "downloaded_at": "2026-05-20T21:42:57.153553+00:00"
     },
-    "19": {
+    "2026-19": {
       "url": "https://www.gob.mx/cms/uploads/attachment/file/1080505/Boletin-1926.pdf",
       "filename": "2026_sem19.pdf",
       "downloaded_at": "2026-05-26T21:28:53.568105+00:00"
     },
-    "20": {
+    "2026-20": {
       "url": "https://www.gob.mx/cms/uploads/attachment/file/1081903/sem20.pdf",
       "filename": "2026_sem20.pdf",
       "downloaded_at": "2026-06-02T22:17:23.824123+00:00"
     },
-    "21": {
+    "2026-21": {
       "url": "https://www.gob.mx/cms/uploads/attachment/file/1082973/sem21.pdf",
       "filename": "2026_sem21.pdf",
       "downloaded_at": "2026-06-09T21:47:17.909271+00:00"
     },
-    "22": {
+    "2026-22": {
       "url": "https://www.gob.mx/cms/uploads/attachment/file/1084024/sem22.pdf",
       "filename": "2026_sem22.pdf",
       "downloaded_at": "2026-06-16T22:11:07.214123+00:00"
     },
-    "23": {
+    "2026-23": {
       "url": "https://www.gob.mx/cms/uploads/attachment/file/1085323/Boletin-2326.pdf",
       "filename": "2026_sem23.pdf",
       "downloaded_at": "2026-06-23T21:43:17.246443+00:00"
     },
-    "24": {
+    "2026-24": {
       "url": "https://www.gob.mx/cms/uploads/attachment/file/1086617/sem24.pdf",
       "filename": "2026_sem24.pdf",
       "downloaded_at": "2026-06-29T21:31:12.737465+00:00"
     },
-    "25": {
+    "2026-25": {
       "url": "https://www.gob.mx/cms/uploads/attachment/file/1087935/sem25.pdf",
       "filename": "2026_sem25.pdf",
       "downloaded_at": "2026-07-07T21:23:14.023000+00:00"
     },
-    "26": {
+    "2026-26": {
       "url": "https://www.gob.mx/cms/uploads/attachment/file/1089602/sem26.pdf",
       "filename": "2026_sem26.pdf",
       "downloaded_at": "2026-07-14T20:59:54.416813+00:00"
     },
-    "27": {
+    "2026-27": {
       "url": "https://www.gob.mx/cms/uploads/attachment/file/1091093/sem27.pdf",
       "filename": "2026_sem27.pdf",
       "downloaded_at": "2026-07-21T21:08:02.026100+00:00"
     },
-    "28": {
+    "2026-28": {
       "url": "https://www.gob.mx/cms/uploads/attachment/file/1093471/sem28.pdf",
       "filename": "2026_sem28.pdf",
       "downloaded_at": "2026-07-28T21:05:47.369691+00:00"
     },
-    "29": {
+    "2026-29": {
       "url": "https://www.gob.mx/cms/uploads/attachment/file/1095476/sem29.pdf",
       "filename": "2026_sem29.pdf",
       "downloaded_at": "2026-08-04T21:13:08.373851+00:00"
     },
-    "30": {
+    "2026-30": {
       "url": "https://www.gob.mx/cms/uploads/attachment/file/1097158/sem30.pdf",
       "filename": "2026_sem30.pdf",
       "downloaded_at": "2026-08-11T20:43:51.710522+00:00"
     },
-    "31": {
+    "2026-31": {
       "url": "https://www.gob.mx/cms/uploads/attachment/file/1098440/sem31.pdf",
       "filename": "2026_sem31.pdf",
       "downloaded_at": "2026-08-19T20:25:06.200402+00:00"
     },
-    "32": {
+    "2026-32": {
       "url": "https://www.gob.mx/cms/uploads/attachment/file/1099656/sem32.pdf",
       "filename": "2026_sem32.pdf",
       "downloaded_at": "2026-08-25T20:28:07.269119+00:00"
     },
-    "33": {
+    "2026-33": {
       "url": "https://www.gob.mx/cms/uploads/attachment/file/1100849/sem33.pdf",
       "filename": "2026_sem33.pdf",
       "downloaded_at": "2026-09-01T22:23:14.225166+00:00"
     },
-    "34": {
+    "2026-34": {
       "url": "https://www.gob.mx/cms/uploads/attachment/file/1102119/sem34.pdf",
       "filename": "2026_sem34.pdf",
       "downloaded_at": "2026-09-08T22:22:51.514265+00:00"
     },
-    "35": {
+    "2026-35": {
       "url": "https://www.gob.mx/cms/uploads/attachment/file/1103214/sem35.pdf",
       "filename": "2026_sem35.pdf",
       "downloaded_at": "2026-09-15T22:43:19.529156+00:00"
     },
-    "36": {
+    "2026-36": {
       "url": "https://www.gob.mx/cms/uploads/attachment/file/1104146/sem36.pdf",
       "filename": "2026_sem36.pdf",
       "downloaded_at": "2026-09-22T22:44:49.400165+00:00"
     },
-    "37": {
+    "2026-37": {
       "url": "https://www.gob.mx/cms/uploads/attachment/file/1105566/sem37.pdf",
       "filename": "2026_sem37.pdf",
       "downloaded_at": "2026-09-29T23:27:14.614807+00:00"
     },
-    "38": {
+    "2026-38": {
       "url": "https://www.gob.mx/cms/uploads/attachment/file/1107022/Boletin-3826.pdf",
       "filename": "2026_sem38.pdf",
       "downloaded_at": "2026-10-06T23:34:26.580122+00:00"
     },
-    "39": {
+    "2026-39": {
       "url": "https://www.gob.mx/cms/uploads/attachment/file/1108294/sem39.pdf",
       "filename": "2026_sem39.pdf",
       "downloaded_at": "2026-10-13T23:36:20.262578+00:00"
     },
-    "40": {
+    "2026-40": {
       "url": "https://www.gob.mx/cms/uploads/attachment/file/1109999/sem40.pdf",
       "filename": "2026_sem40.pdf",
       "downloaded_at": "2026-10-20T22:56:00.622987+00:00"
     },
-    "41": {
+    "2026-41": {
       "url": "https://www.gob.mx/cms/uploads/attachment/file/1111722/sem41.pdf",
       "filename": "2026_sem41.pdf",
       "downloaded_at": "2026-10-27T23:29:31.365852+00:00"
     },
-    "42": {
+    "2026-42": {
       "url": "https://www.gob.mx/cms/uploads/attachment/file/1113914/Boletin-4226.pdf",
       "filename": "2026_sem42.pdf",
       "downloaded_at": "2026-11-04T00:23:09.564007+00:00"
     },
-    "43": {
+    "2026-43": {
       "url": "https://www.gob.mx/cms/uploads/attachment/file/1115232/sem43.pdf",
       "filename": "2026_sem43.pdf",
       "downloaded_at": "2026-11-11T00:25:55.425857+00:00"
     },
-    "44": {
+    "2026-44": {
       "url": "https://www.gob.mx/cms/uploads/attachment/file/1116659/Boletin-4426.pdf",
       "filename": "2026_sem44.pdf",
       "downloaded_at": "2026-11-18T02:08:02.931116+00:00"
     },
-    "45": {
+    "2026-45": {
       "url": "https://www.gob.mx/cms/uploads/attachment/file/1117557/sem45.pdf",
       "filename": "2026_sem45.pdf",
       "downloaded_at": "2026-11-25T03:21:57.639518+00:00"

@@ -1,7 +1,7 @@
 # .github/workflows/scrape_boletines.yml
 #
 # Scraper automatizado de boletines SINAVE para EpiForecast-MX.
-# Corre martes a jueves a las 2 PM hora CDMX (20:00 UTC).
+# Corre lunes a viernes dos veces al dia (14:23 y 21:17 UTC); gob.mx publica en lunes.
 # Tambien se puede correr manualmente desde Actions.
 #
 # Flujo:
@@ -20,9 +20,11 @@ name: Scrape Boletines SINAVE
 
 on:
   schedule:
-    # Martes a jueves, 20:00 UTC (2 PM CDMX). El boletin SINAVE se publica a mitad de semana,
-    # asi que no tiene sentido raspar los 7 dias. (cron dia-de-semana: 2=mar, 3=mie, 4=jue)
-    - cron: "0 20 * * 2-4"
+    # Mesa del 1-dic-2026: gob.mx publico los boletines 45 y 46 en lunes (20:42Z y 20:08Z) y el
+    # cron de martes a jueves los tomaba un dia tarde. Lunes a viernes, dos veces al dia, en minuto
+    # no cero (GitHub retrasa los cron en minuto 0 por la carga). 1=lun ... 5=vie.
+    - cron: "23 14 * * 1-5"
+    - cron: "17 21 * * 1-5"
   workflow_dispatch:
 
 permissions:
