@@ -35,6 +35,10 @@ Tec» ni «IMSS 2026»; `tests/unit/publication/test_sin_encuadre_institucional.
 contador de visitas y el escáner del sitio viven en el Dashboard (`assets/site/creditos.json`, función `visitas`;
 sección del 4-dic-2026 en su `CLAUDE.md`). El fixture `tests/fixtures/site_shell/` se refrescó con el pie nuevo.
 
+**Registro INDAUTOR (5-dic-2026):** la obra está inscrita con el número `03-2026-101911124400-01` (6-nov-2026, programas de
+computación; autores y titulares Barceló, Pérez Hernández, Pérez Nava, Rebull y Sánchez). Vive en `creditos.json` del
+Dashboard (sección `#registro`, pie, portada y EpiBot); el fixture del shell se refrescó con el pie que lo incluye.
+
 # GEMINI.md: Guia de Desarrollo EpiForecast-MX
 
 > Espejo generado de `CLAUDE.md`: no editar aquí. Editar `CLAUDE.md` y correr `make sync-instrucciones`.
