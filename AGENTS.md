@@ -26,6 +26,15 @@ que terminaban dejando el checkout en una rama de trabajo.
 - La sincronización no autoriza reentrenar, reabrir 2025, cambiar criterios de
   aceptación, publicar otro padecimiento ni modificar artefactos sellados.
 
+## Créditos y afiliaciones personales — 4-dic-2026
+
+Orden del autor: EpiForecast-MX es un **proyecto académico independiente**; el IMSS no es patrocinador ni socio, sólo
+afiliación personal (Juan Carlos Pérez Nava). Los generadores de páginas (`genera_bitacora.py`,
+`genera_validacion_semanal.py`, la plantilla de `reporte_resultados` y `comparison_html.py`) ya no estampan «IMSS ×
+Tec» ni «IMSS 2026»; `tests/unit/publication/test_sin_encuadre_institucional.py` impide que regresen. Los créditos, el
+contador de visitas y el escáner del sitio viven en el Dashboard (`assets/site/creditos.json`, función `visitas`;
+sección del 4-dic-2026 en su `CLAUDE.md`). El fixture `tests/fixtures/site_shell/` se refrescó con el pie nuevo.
+
 # AGENTS.md: Guia de Desarrollo EpiForecast-MX
 
 > Espejo generado de `CLAUDE.md`: no editar aquí. Editar `CLAUDE.md` y correr `make sync-instrucciones`.

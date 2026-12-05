@@ -637,7 +637,7 @@ def _generate_html(seg: pd.DataFrame, corte: tuple[int, int], resumen: dict[str,
     parts.append(f"""
 </div>
 <footer>
-  <p class="footer-title">EpiForecast-MX | IMSS 2026</p>
+  <p class="footer-title">EpiForecast-MX</p>
   <p>Datos: Boletin Epidemiologico SINAVE | Generado: {ahora}</p>
   <p>{pie_corte}</p>
   <p>{n_semanas} semana{"s" if n_semanas != 1 else ""} evaluada{"s" if n_semanas != 1 else ""} despues del corte; seguimiento diagnostico, no evaluacion independiente</p>

@@ -271,7 +271,7 @@ footer .footer-title{{font-family:var(--font-display);color:var(--cream);font-si
 <!-- 1. HERO -->
 <section class="hero">
   <h1>Bitácora del Modelado Prophet</h1>
-  <p class="subtitle">El recorrido completo v1 &rarr; v6 &middot; EpiForecast-MX &middot; IMSS &times; Tec de Monterrey</p>
+  <p class="subtitle">El recorrido completo v1 &rarr; v6 &middot; EpiForecast-MX</p>
   <div class="hero-kpis">
     <div class="hero-kpi"><span class="value">6</span><span class="label">Versiones</span></div>
     <div class="hero-kpi"><span class="value">-64%</span><span class="label">RMSE Depresión</span></div>
@@ -826,7 +826,7 @@ modelo_final.<span class="fn">fit</span>(self.serie)  <span class="cm"># toda la
 <!-- 12. FOOTER -->
 <footer>
   <div class="footer-title">EpiForecast-MX</div>
-  <p>Plataforma de inteligencia epidemiológica &middot; IMSS &times; Tec de Monterrey</p>
+  <p>Plataforma de inteligencia epidemiológica &middot; EpiForecast-MX</p>
   <p style="margin-top:.75rem">
     <a href="EpiDashboard.html">Dashboard</a> &middot;
     <a href="Reports/index.html">Pronósticos</a> &middot;

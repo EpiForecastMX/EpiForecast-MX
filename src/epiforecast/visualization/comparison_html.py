@@ -168,7 +168,7 @@ def html_head(
 <body>
 <div class="hero">
   <h1>{labels}</h1>
-  <p class="subtitle">Comparativa de {n} modelos | EpiForecast-MX | IMSS 2026 | {ahora} CDMX</p>
+  <p class="subtitle">Comparativa de {n} modelos | EpiForecast-MX | {ahora} CDMX</p>
   <div class="hero-kpis">{kpi}</div>
 </div>
 <div class="container">
@@ -323,7 +323,7 @@ def html_footer(ahora: str) -> str:
     return f"""</div>
 <footer>
 <p class="footer-title">EpiForecast-MX</p>
-<p>Inteligencia Epidemiol\u00f3gica Multi-Modelo | IMSS 2026</p>
+<p>Inteligencia Epidemiol\u00f3gica Multi-Modelo | EpiForecast-MX</p>
 <p style="margin-top:.5rem">Generado: {ahora} CDMX</p>
 </footer>
 {_REVEAL_JS}
