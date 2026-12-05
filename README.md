@@ -654,7 +654,7 @@ weekly Monday 06:00 UTC schedule:
 
 Full credits (development, leadership and consulting team): [epiforecast.mx/creditos](https://epiforecast.mx/creditos.html). Affiliations are personal and do not imply institutional sponsorship or endorsement.
 
-The work is registered with Mexico's National Copyright Institute (INDAUTOR) under No. **03-2026-101911124400-01** (November 6, 2026; computer programs).
+The work “EpiForecast-MX Plataforma de inteligencia epidemiológica predictiva para salud pública” is registered with Mexico's National Copyright Institute (INDAUTOR) under No. **03-2026-101911124400-01** (November 6, 2026; computer programs).
 
 ---
 
