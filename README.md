@@ -1,7 +1,3 @@
-<p align="center">
-  <img src="https://images.seeklogo.com/logo-png/7/1/imss-logo-png_seeklogo-70988.png" alt="IMSS Logo" width="110"/>
-</p>
-
 <h1 align="center">EpiForecast-MX</h1>
 
 > WCP 2026 e-poster (#3134) presented in September 2026; its working file lives outside the repository.
@@ -11,8 +7,7 @@
 </p>
 
 <p align="center">
-  <em>Capstone Project - Master's in Applied Artificial Intelligence - Tecnologico de Monterrey</em><br>
-  <em>In collaboration with the Instituto Mexicano del Seguro Social (IMSS)</em>
+  <em>Independent academic project, born as a Capstone of the Master's in Applied Artificial Intelligence (Tecnologico de Monterrey)</em>
 </p>
 
 <p align="center">
@@ -48,7 +43,7 @@ Esta versión incorporaba —como **versión candidata** previa al despliegue ef
 
 ## Project Description
 
-**EpiForecast-MX** is a production-grade epidemiological intelligence platform developed in partnership with the **Instituto Mexicano del Seguro Social (IMSS)** to forecast the weekly incidence of 152 reportable conditions (148 of them generic runner releases, as of 20-Nov-2026; the registry is the authoritative count) across Mexico's 32 states with a 52-week horizon.
+**EpiForecast-MX** is a production-grade epidemiological intelligence platform, developed as an independent academic project, to forecast the weekly incidence of 152 reportable conditions (148 of them generic runner releases, as of 20-Nov-2026; the registry is the authoritative count) across Mexico's 32 states with a 52-week horizon.
 
 The platform uses a **polymorphic Factory pattern** to support multiple forecasting engines (**Prophet**, **DeepAR**, **Ensemble**, and **Stacking**), ensuring scalability and ease of integration for future algorithms. DeepAR training runs on AWS SageMaker with NVIDIA T4 GPUs for fast iteration. The Ensemble model combines Prophet with XGBoost residual correction, while the Stacking model uses Prophet + ETS + LightGBM experts with a Ridge meta-learner for optimal weight combination.
 
@@ -68,7 +63,7 @@ Four conditions (Depression, Parkinson's, Alzheimer's and Dengue) run on the leg
 
 - **Multi-Model Orchestration** -- Seamlessly switch between Prophet, DeepAR, Ensemble, and Stacking via central configuration (`config/base.yaml`) or CLI arguments.
 - **GPU Training on SageMaker** -- DeepAR trains on `ml.g4dn.xlarge` (NVIDIA T4, CUDA 12.4) via a single `make train-sagemaker` command. Local CPU/MPS training also supported.
-- **EPI Interactive Console** -- AI-powered CLI (`python epi.py`) with natural-language command translation (Gemini), local KnowledgeBase for data queries, Rich TUI with IMSS institutional branding, risk-based command approval, session statistics, and persistent command history.
+- **EPI Interactive Console** -- AI-powered CLI (`python epi.py`) with natural-language command translation (Gemini), local KnowledgeBase for data queries, Rich TUI with the project palette, risk-based command approval, session statistics, and persistent command history.
 - **End-to-End ML Pipeline** -- Automated from PDF scraping (SINAVE bulletins) through INEGI demographic mapping to forecast charts and HTML reports.
 - **Model Comparison Engine** -- High-contrast professional charts comparing Real vs. Prophet vs. DeepAR vs. Ensemble vs. Stacking performance across all states and conditions.
 - **Weekly Validation** -- `scripts/genera_validacion_semanal.py` pairs each forecast with the bulletin value of the same week after the release cut; since round W37 it reports the pairs without scoring them.
@@ -79,7 +74,7 @@ Four conditions (Depression, Parkinson's, Alzheimer's and Dengue) run on the leg
 - **MLflow Experiment Tracking** -- Optional integration logs all training runs (metrics, hyperparameters, elapsed time) to MLflow. Non-intrusive: no-op when not installed. Install with `pip install -e ".[mlflow]"`, browse with `mlflow server --backend-store-uri ./mlruns`.
 - **Automated Bulletin Pipeline** -- GitHub Actions scrapes new SINAVE bulletins Tuesday to Thursday at 20:00 UTC (plus manual dispatch), processes PDFs with Camelot, and merges into the consolidated dataset.
 - **Cross-Validation** -- Prophet uses weighted time-series CV (4 folds, progressive weights). DeepAR uses multi-series CV with early stopping.
-- **IMSS Institutional Branding** -- All visualizations and reports follow official IMSS 2026 chromatic and styling guidelines.
+- **Consistent Branding** -- All visualizations and reports follow the project's own chromatic and styling guidelines.
 
 ---
 
@@ -128,7 +123,7 @@ EpiForecast-MX/
 |   |   +-- stacking.yaml         #     Stacking experts + meta-learner hyperparameters
 |   |-- data/                     #   Preprocessing parameters
 |   |-- features/                 #   Feature engineering parameters
-|   |-- visualization/            #   Plot styling (IMSS palette)
+|   |-- visualization/            #   Plot styling (project palette)
 |   +-- infrastructure/           #   Logging configuration
 |
 |-- src/epiforecast/              # Core Python package
@@ -142,7 +137,7 @@ EpiForecast-MX/
 |   |   +-- nbglm/                #     NB-GLM (suspended for Dengue since round W37)
 |   |-- data/                     #   PDF extraction, INEGI ingestion, preprocessing
 |   |-- evaluation/               #   Metrics (RMSE, MAE, MAPE, SMAPE, MASE)
-|   |-- visualization/            #   IMSS publication-quality charts and reports
+|   |-- visualization/            #   Publication-quality charts and reports
 |   |-- features/                 #   Demographic feature engineering
 |   |-- utils/                    #   Configuration loader, path management, helpers
 |   |-- pipelines/                #   Pipeline base
@@ -153,7 +148,7 @@ EpiForecast-MX/
 |-- epi_modules/                  # EPI interactive console modules
 |   |-- engine.py                 #   EpiEngine (Makefile parsing, Gemini translation, execution)
 |   |-- intent.py                 #   Intent classifier, typo correction, fuzzy matching
-|   |-- theme.py                  #   IMSS Rich theme (PANTONE verde, dorado, guinda)
+|   |-- theme.py                  #   Rich theme (verde, dorado, guinda)
 |   |-- features/                 #   Console feature modules
 |   |   |-- ai_chat.py            #     KnowledgeBase local + Gemini fallback chat
 |   |   |-- dashboard.py          #     Multi-panel Rich Layout dashboard
@@ -186,7 +181,7 @@ EpiForecast-MX/
 |   |-- build_tableau.py          #   Tableau dataset builder
 |   |-- patch_train_metrics.py    #   Patch CSVs with train metrics (no retraining)
 |   |-- excel_produccion_charts.py#   Embedded charts for production Excel
-|   |-- excel_produccion_fmt.py   #   IMSS 2026 Excel formatting
+|   |-- excel_produccion_fmt.py   #   Excel formatting
 |   |-- genera_paneles_barras_prod.py   # Individual bar charts for production model
 |   |-- genera_paneles_barras_semana.py # Weekly bar pair charts (2x2 grids)
 |   |-- genera_paneles_zoom.py    #   Zoomed panel charts from 2020
@@ -656,6 +651,8 @@ weekly Monday 06:00 UTC schedule:
 | Javier Augusto Rebull Saucedo | Technical lead and MLOps pipeline architect | Santander Bank US |
 | Juan Carlos Pérez Nava | EDA, feature engineering, and Prophet base model | Instituto Mexicano del Seguro Social (IMSS) |
 | Luis Gerardo Sánchez Salazar | Dashboard design, development, and optimization | Tesla |
+
+Full credits (development, leadership and consulting team): [epiforecast.mx/creditos](https://epiforecast.mx/creditos.html). Affiliations are personal and do not imply institutional sponsorship or endorsement.
 
 ---
 

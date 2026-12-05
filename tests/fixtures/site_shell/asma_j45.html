@@ -3,10 +3,19 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="only light" />
   <title>EpiForecast-MX — Asma (J45, J46) · Pronóstico semanal</title>
   <meta name="description" content="Pronóstico semanal de casos de asma (CIE-10 J45, J46) reportados al SINAVE para las 32 entidades de México, por sexo, a 52 semanas. Validación prospectiva en curso, sin intervalos de incertidumbre." />
+  <link rel="canonical" href="https://epiforecast.mx/asma_j45.html" />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://epiforecast.mx/asma_j45.html" />
+  <meta property="og:title" content="EpiForecast-MX — Asma (J45, J46) · Pronóstico semanal" />
+  <meta property="og:description" content="Pronóstico semanal de casos de asma (CIE-10 J45, J46) reportados al SINAVE para las 32 entidades de México, por sexo, a 52 semanas. Validación prospectiva en curso, sin intervalos de incertidumbre." />
+  <meta property="og:image" content="https://epiforecast.mx/og-image.png" />
+  <meta property="og:locale" content="es_MX" />
+  <meta name="twitter:card" content="summary_large_image" />
 <link rel="stylesheet" href="assets/site/site.css?v=5">
-<link rel="stylesheet" href="disease.css?v=20261112h3">
+<link rel="stylesheet" href="disease.css?v=20261125u1">
 
 </head>
 <body class="disease-page">
@@ -37,6 +46,7 @@
             <li><a href="index.html#diseases">Padecimientos</a></li>
             <li><a href="index.html#metodologia">Evidencia y método</a></li>
             <li><a href="index.html#about">Proyecto y equipo</a></li>
+            <li><a href="creditos.html">Créditos</a></li>
           </ul>
         </li>
       </ul>
@@ -59,14 +69,15 @@
       <a class="nav-mobile-link nav-mobile-link--sub" href="index.html#diseases">Padecimientos</a>
       <a class="nav-mobile-link nav-mobile-link--sub" href="index.html#metodologia">Evidencia y método</a>
       <a class="nav-mobile-link nav-mobile-link--sub" href="index.html#about">Proyecto y equipo</a>
+      <a class="nav-mobile-link nav-mobile-link--sub" href="creditos.html">Créditos</a>
     </div>
   </div>
 </header>
 <!-- site:header:end -->
 <nav class="ficha-context" aria-label="Asma en otras herramientas">
   <div class="wrap ficha-context__inner">
-    <a href="index.html#diseases">Padecimientos</a><span aria-hidden="true">/</span><span aria-current="page">Asma</span>
-    <span class="ficha-context__links"><a href="Reports/index.html?p=asma_j45&amp;s=general&amp;t=nacional">Ver en la Galería</a><a href="EpiDashboard.html?vista=explorar&amp;p=asma_j45&amp;s=general&amp;t=nacional">Abrir en el Dashboard</a></span>
+    <a href="Reports/index.html">Padecimientos</a><span aria-hidden="true">/</span><span aria-current="page">Asma</span>
+    <span class="ficha-context__links"><a href="Reports/index.html?p=asma_j45&amp;s=general&amp;t=nacional">Ver en la Galería</a><a href="EpiDashboard.html?vista=explorar&amp;p=asma_j45&amp;s=general&amp;t=nacional">Abrir en el Dashboard</a><a href="boletin.html?plataforma=asma_j45#curvas">Ver en el radar</a></span>
   </div>
 </nav>
 
@@ -77,7 +88,7 @@
       <h1>Asma (J45, J46) · Pronóstico semanal</h1>
       <p class="lead">EpiForecast-MX incorpora el <strong>asma (CIE-10 J45, J46)</strong>. Pronosticamos los casos semanales que reporta el Boletín Epidemiológico del SINAVE para las <strong>32 entidades, por sexo</strong>, con un horizonte de <strong>52 semanas</strong>. El pronóstico está <strong>congelado</strong>: se emitió una sola vez y, desde el siguiente boletín, se comparará semana a semana con lo observado. Superó la prueba de 2025 frente al control estacional.</p>
 
-      <div class="status-card" id="statusCard">
+      <div class="status-card" id="statusCard" data-no-prospectivas="2026-W42">
         <div class="status-badge">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
           <span class="status-text"><strong id="pubKind" class="status-kind" hidden></strong> <span id="pubLabel">Cargando el estado de la validación…</span></span>
@@ -85,7 +96,7 @@
         <ul class="status-notes">
           <li><strong>Pronóstico congelado:</strong> se entrenó con datos hasta la <span id="originTxt">W41 de 2026</span> y se emitió el <span id="emitTxt">9 de noviembre de 2026</span>; no se ha reentrenado ni ajustado con datos posteriores.</li>
           <li><strong>Semana 42:</strong> el boletín 43, que la trae, se publicó el 9 de noviembre de 2026, horas antes de emitir este pronóstico. No se usó para entrenar, pero esa semana no cuenta como prospectiva respecto de la información; las tres siguientes (W43 a W45) sí.</li>
-          <li><strong>Sin intervalos de incertidumbre:</strong> es un pronóstico puntual. La gráfica no dibuja bandas porque este release no las tiene.</li>
+          <li><strong>Sin intervalos de incertidumbre:</strong> es un pronóstico puntual. La gráfica no dibuja bandas porque este pronóstico publicado no las tiene.</li>
           <li>Datos observados hasta la <strong id="cutoffTxt">—</strong>.</li>
         </ul>
       </div>
@@ -122,7 +133,7 @@
 
       <div class="chart-card">
         <div class="chart-title" id="chartTitle">—</div>
-        <div class="chart-box"><canvas id="chartObesidad" aria-label="Casos semanales de asma observados y pronosticados"></canvas></div>
+        <div class="chart-box"><canvas id="chartObesidad" role="img" aria-label="Casos semanales de asma observados y pronosticados"></canvas></div>
         <div class="legend">
           <span><i class="sw sw-obs"></i>Observado (boletín SINAVE)</span>
           <span><i class="sw sw-fc"></i>Pronóstico congelado</span>
@@ -139,6 +150,7 @@
         <div class="metric"><div class="mv" id="mTotal">—</div><div class="ml">Casos pronosticados en 52 semanas</div></div>
       </div>
       <p class="engine-line">Motor de esta serie: <strong id="mEngine">—</strong></p>
+      <p class="metric-help"><strong>sMAPE:</strong> error porcentual entre lo pronosticado y lo observado (0 % sería perfecto). <strong>Sesgo:</strong> negativo si el pronóstico quedó por debajo de lo observado. <a href="validacion_semanal.html">Cómo se valida cada semana</a>.</p>
     </div>
   </section>
 
@@ -146,7 +158,7 @@
     <div class="wrap">
       <div class="label">Por entidad</div>
       <h2>Las 32 entidades</h2>
-      <p>Serie General de cada entidad. El sMAPE fuera de muestra se calcula sólo sobre las semanas posteriores al origen con dato observado, así que estará vacío hasta que lleguen. Un sesgo negativo indica que el pronóstico quedó por debajo de lo observado. Haz clic en una fila para verla en el explorador.</p>
+      <p>Serie General de cada entidad. El sMAPE fuera de muestra se calcula sólo sobre las semanas posteriores al origen con dato observado, así que estará vacío hasta que lleguen. Un sesgo negativo indica que el pronóstico quedó por debajo de lo observado. Las entidades van de más a menos casos. Haz clic en una fila, o elígela con el teclado, para verla en el explorador.</p>
       <div class="table-scroll">
         <table>
           <thead><tr><th>Entidad</th><th>Motor</th><th>sMAPE</th><th>Sesgo</th><th>Observado</th><th>Pronosticado</th></tr></thead>
@@ -172,7 +184,7 @@
         <p>Es un pronóstico de <strong>casos reportados</strong> al sistema de vigilancia, no de la frecuencia del asma en la población. Al no tener intervalos de incertidumbre, las cifras deben leerse como estimaciones puntuales. La comparación con lo observado se actualizará con cada boletín nuevo sin reentrenar los modelos.</p>
         <p class="mono-meta" id="releaseMeta"></p>
       </div>
-      <p class="next-links">¿Tienes una pregunta concreta? <a href="epibot/index.html">Pregúntale a EPI</a> o vuelve al <a href="index.html">inicio</a>.</p>
+      <p class="next-links">¿Tienes una pregunta concreta? <a href="epibot/index.html">Pregúntale al EpiBot</a> o vuelve al <a href="index.html">inicio</a>.</p>
     </div>
   </section>
 
@@ -187,7 +199,7 @@
     <div class="site-footer__col">
       <p class="site-footer__title">Explorar</p>
       <a href="Reports/index.html">Galería de pronósticos</a>
-      <a href="epibot/index.html">Pregúntale a EPI</a>
+      <a href="epibot/index.html">Pregúntale al EpiBot</a>
       <a href="EpiDashboard.html">Dashboard</a>
       <a href="boletin.html">Radar del boletín</a>
     </div>
@@ -197,21 +209,23 @@
       <a href="reporte_resultados.html">Resultados</a>
       <a href="referencias.html">Fuentes y referencias</a>
       <a href="rechazados.html">Analizados y rechazados</a>
+      <a href="no_modelables.html">Categorías sin modelo validado</a>
     </div>
     <div class="site-footer__col">
       <p class="site-footer__title">Proyecto</p>
+      <a href="creditos.html">Créditos</a>
       <a href="novedades.html">Noticias</a>
       <a href="index.html#congresos">Congresos</a>
       <a href="EpiDashboard-tableau.html">Archivo Tableau (corte W31)</a>
-      <a href="https://github.com/IntegradorIMSS2026Team01" rel="noopener" target="_blank">GitHub ↗</a>
+      <a href="https://github.com/EpiForecastMX" rel="noopener" target="_blank">GitHub ↗</a>
     </div>
   </div>
-  <div class="site-footer__legal"><span>© 2026 EpiForecast-MX · Tecnológico de Monterrey · IMSS · SINAVE</span><a href="#nav">Volver arriba ↑</a></div>
+  <div class="site-footer__legal"><span>© 2026 EpiForecast-MX · Tecnológico de Monterrey · Datos: SINAVE</span><a href="#nav">Volver arriba ↑</a></div>
 </footer>
 <!-- site:footer:end -->
 
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
-  <script src="assets/site/estado-ficha.js?v=1"></script>
+  <script src="assets/vendor/chart.js-4.4.7/chart.umd.js"></script>
+  <script src="assets/site/estado-ficha.js?v=6"></script>
   <script>
   (function () {
     'use strict';
@@ -232,7 +246,7 @@
     // en una región o en el nacional, la suma de las series estatales.
     function motorDe(s, corto = false) {
       if (s.motor !== 'portfolio') return MOTORES[s.motor] || s.motor;
-      if (s.nivel !== 'estado') return MOTORES.portfolio;
+      if (s.nivel !== 'estado') return EpiEstadoFicha.agregado(V) || MOTORES.portfolio;
       const h = V.series[`estado|${s.id}|hombres`], m = V.series[`estado|${s.id}|mujeres`];
       if (corto) return `H: ${motor(h.motor)} · M: ${motor(m.motor)}`;
       return `Suma de hombres (${motor(h.motor)}) y mujeres (${motor(m.motor)})`;
@@ -290,6 +304,7 @@
     function dibujar() {
       const s = V.series[`${geo}|${sexo}`];
       if (!s) return;
+      const T = EpiEstadoFicha.trazo(V);
       const etiquetas = [...new Set([...s.observado.map((p) => p[0]), ...s.pronostico.map((p) => p[0])])].sort();
       const idx = new Map(etiquetas.map((d, i) => [d, i]));
       const obs = etiquetas.map(() => null), fc = etiquetas.map(() => null);
@@ -299,23 +314,24 @@
       const corte = idx.has(V.observation_cutoff_ds) ? idx.get(V.observation_cutoff_ds) : null;
 
       $('chartTitle').textContent = `${s.nombre} · ${s.sexo_nombre}`;
+      $('chartObesidad').setAttribute('aria-label', EpiEstadoFicha.resumenGrafica(s, V, nf0));
       const o = s.oos;
-      $('mSmape').textContent = pct(o.smape);
-      $('mSmapeL').textContent = o.semanas ? `sMAPE fuera de muestra (${o.semanas} ${o.semanas === 1 ? 'semana' : 'semanas'})` : 'sMAPE fuera de muestra (sin semanas aún)';
+      $('mSmape').textContent = EpiEstadoFicha.errorOos(o, pct);
+      $('mSmapeL').textContent = EpiEstadoFicha.rotuloOos(o, 'sMAPE fuera de muestra', s, V);
       $('mMae').textContent = o.mae === null ? '—' : nf0.format(o.mae);
       $('mBias').textContent = signo(o.sesgo_pct);
       $('mTotal').textContent = nf0.format(s.pronostico_52_total);
       $('mEngine').textContent = motorDe(s);
       $('chartCap').textContent = o.semanas
-        ? `${o.semanas === 1 ? 'En la semana ya observada' : `En las ${o.semanas} semanas ya observadas`} se reportaron ${nf0.format(o.observado_total)} casos y el pronóstico congelado estimaba ${nf0.format(o.pronostico_total)}.`
+        ? `${o.semanas === 1 ? 'En la semana ya observada' : `En las ${o.semanas} semanas ya observadas`} se reportaron ${nf0.format(o.observado_total)} casos y ${T.control ? 'el control' : 'el pronóstico congelado'} estimaba ${nf0.format(o.pronostico_total)}.`
         : 'Aún no hay semanas observadas después del origen: la comparación empezará con el siguiente boletín.';
 
       if (!window.Chart) { $('chartCap').textContent = 'No se pudo cargar la librería de gráficos.'; return; }
       const datos = {
         labels: etiquetas,
         datasets: [
-          { label: 'Observado', data: obs, borderColor: '#667d8f', backgroundColor: '#667d8f', borderWidth: 2, pointRadius: 0, spanGaps: false, tension: 0.15 },
-          { label: 'Pronóstico congelado', data: fc, borderColor: '#17644d', backgroundColor: '#17644d', borderDash: [6, 4], borderWidth: 2.5, pointRadius: 0, tension: 0.15 },
+          { label: 'Observado', data: obs, borderColor: T.obs, backgroundColor: T.obs, borderWidth: 2, pointRadius: 0, spanGaps: false, tension: 0 },
+          { label: T.etiqueta, data: fc, borderColor: T.color, backgroundColor: T.color, borderDash: [6, 4], borderWidth: 2.5, pointRadius: 0, tension: 0 },
         ],
       };
       const opciones = {
@@ -333,7 +349,7 @@
           },
         },
         scales: {
-          x: { grid: { color: 'rgba(97,117,108,0.16)' }, ticks: { color: '#61756c', maxRotation: 0, autoSkip: true, maxTicksLimit: 9, callback(v) { return fechaCorta(this.getLabelForValue(v)).replace(/^\d+ /, ''); } } },
+          x: { grid: { color: 'rgba(97,117,108,0.16)' }, ticks: { color: '#61756c', maxRotation: 0, autoSkip: true, maxTicksLimit: window.innerWidth < 600 ? 5 : 9, callback(v) { return fechaCorta(this.getLabelForValue(v)).replace(/^\d+ /, ''); } } },
           y: { beginAtZero: true, grid: { color: 'rgba(97,117,108,0.16)' }, ticks: { color: '#61756c', callback: (v) => nf0.format(v) }, title: { display: true, text: 'Casos por semana', color: '#61756c' } },
         },
       };
@@ -345,14 +361,15 @@
 
     function tabla() {
       const filas = Object.values(V.series).filter((s) => s.nivel === 'estado' && s.sexo === 'general')
-        .sort((a, b) => (a.oos.smape ?? 1e9) - (b.oos.smape ?? 1e9) || b.pronostico_52_total - a.pronostico_52_total);
+        .sort((a, b) => (b.oos.semanas ? b.oos.observado_total : b.pronostico_52_total) - (a.oos.semanas ? a.oos.observado_total : a.pronostico_52_total) || a.nombre.localeCompare(b.nombre, 'es'));
       const tb = $('tablaEstados');
       tb.innerHTML = '';
       for (const s of filas) {
         const tr = document.createElement('tr');
         tr.dataset.geo = `estado|${s.id}`;
+        EpiEstadoFicha.filaTeclado(tr, s.nombre);
         const celdas = s.oos.semanas
-          ? [s.nombre, motorDe(s, true), pct(s.oos.smape), signo(s.oos.sesgo_pct), nf0.format(s.oos.observado_total), nf0.format(s.oos.pronostico_total)]
+          ? [s.nombre, motorDe(s, true), EpiEstadoFicha.errorOos(s.oos, pct), signo(s.oos.sesgo_pct), nf0.format(s.oos.observado_total), nf0.format(s.oos.pronostico_total)]
           : [s.nombre, motorDe(s, true), '—', '—', '—', nf0.format(s.pronostico_52_total)];
         celdas.forEach((t, i) => { const td = document.createElement('td'); td.textContent = t; if (i === 1) td.className = 'motor'; tr.appendChild(td); });
         tr.addEventListener('click', () => { geo = tr.dataset.geo; $('selGeo').value = geo; dibujar(); $('explorador').scrollIntoView({ behavior: 'smooth' }); });
@@ -360,7 +377,7 @@
       }
       const n = filas[0] ? filas[0].oos.semanas : 0;
       $('tablaNota').textContent = n
-        ? (n === 1 ? `Semanas evaluadas: 1, la semana ${V.observation_cutoff[1]} de ${V.observation_cutoff[0]}. Observado y pronosticado son los casos de esa semana.` : `Semanas evaluadas: ${n}, de la semana ${V.origin[1] + 1} a la ${V.observation_cutoff[1]} de ${V.observation_cutoff[0]}. Observado y pronosticado son casos acumulados en esas semanas.`)
+        ? (n === 1 ? `Semanas evaluadas: 1, la semana ${V.observation_cutoff[1]} de ${V.observation_cutoff[0]}. Observado y pronosticado son los casos de esa semana.` : `Semanas evaluadas: ${n}, de la semana ${EpiEstadoFicha.semanaMas(V.origin[0], V.origin[1], 1)[1]} a la ${V.observation_cutoff[1]} de ${V.observation_cutoff[0]}. Observado y pronosticado son casos acumulados en esas semanas.`)
         : `Aún no hay semanas evaluadas: la tabla ordena las entidades por casos pronosticados en ${V.horizon_weeks} semanas. El error aparecerá con los próximos boletines.`;
     }
 
@@ -373,12 +390,13 @@
         $('emitTxt').textContent = new Date(V.forecast_emitted_at).toLocaleDateString('es-MX', { timeZone: 'America/Mexico_City', day: 'numeric', month: 'long', year: 'numeric' });
       }
       const [a, w] = V.observation_cutoff;
-      $('cutoffTxt').textContent = `semana epidemiológica ${w} de ${a} (semana del ${fechaLarga(V.observation_cutoff_ds)}), publicada en el boletín de la semana ${w + 1}`;
+      $('cutoffTxt').textContent = `semana epidemiológica ${w} de ${a} (semana del ${fechaLarga(V.observation_cutoff_ds)}), publicada en el boletín de la semana ${EpiEstadoFicha.semanaMas(a, w, 1)[1]}`;
       $('stModels').textContent = V.models;
+      EpiEstadoFicha.cifras?.(document, V);
       $('stProducts').textContent = V.products;
       $('mtProducts').textContent = V.products;
       const nac = V.series['nacional|mx|general'];
-      $('stOos').textContent = nac.oos.semanas ? pct(nac.oos.smape) : 'En curso';
+      $('stOos').textContent = nac.oos.semanas ? EpiEstadoFicha.errorOos(nac.oos, pct) : 'En curso';
       $('stWeeks').textContent = nac.oos.semanas;
       const motores = Object.keys(V.engines);
       $('mtEngines').textContent = `${motores.length} motores (${motores.map(motor).join(', ')})`;
@@ -418,6 +436,6 @@
   })();
   </script>
 
-<script src="assets/site/site-nav.js?v=4"></script>
+<script src="assets/site/site-nav.js?v=5"></script>
 </body>
 </html>

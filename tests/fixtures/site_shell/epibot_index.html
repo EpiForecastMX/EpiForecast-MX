@@ -3,25 +3,25 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="color-scheme" content="only light">
+  <!-- Mesa de la plataforma (25-nov-2026): bibliotecas servidas desde el sitio y CSP sin scripts de terceros ni en línea.
+       Los estilos en línea se permiten porque el mapa, el semáforo y el comparador los generan. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; media-src 'self' blob: data:; object-src 'none'; base-uri 'self'; form-action 'self'">
   <meta name="theme-color" content="#fafbf7">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="description" content="Base de Conocimiento EpiForecast-MX (Inteligencia Epidemiológica)">
-  <title>Centro de Inteligencia — EpiForecast-MX</title>
+  <meta name="description" content="EpiBot: pregunta con tus palabras cómo van los padecimientos que publica EpiForecast-MX en México, por estado y por sexo. Responde con los datos publicados y cita sus fuentes; no es consejo médico.">
+  <title>EpiBot — EpiForecast-MX</title>
   <link rel="icon" href="EpiBot_v2_avatar.png?v=2" type="image/png">
   <link rel="apple-touch-icon" href="EpiBot_v2_avatar.png?v=2">
   <link rel="stylesheet" href="../assets/site/site.css">
-  <link rel="stylesheet" href="css/style.css?v=49">
-  <script defer src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/dompurify@3.2.4/dist/purify.min.js"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
-<link rel="stylesheet" href="css/shell.css?v=5">
-</head>
-<body><a class="epi-skip" href="#inputField">Saltar a la pregunta</a>
-<!-- site:header:start -->
+  <link rel="stylesheet" href="css/style.css?v=53">
+  <script defer src="../assets/vendor/marked-18.3.0/marked.umd.js"></script>
+  <script defer src="../assets/vendor/dompurify-3.2.4/purify.min.js"></script>
+  <script defer src="../assets/vendor/chart.js-4.4.7/chart.umd.js"></script>
 <!-- … cuerpo omitido en el fixture … -->
   <!-- Panel lateral (cajón en móvil) y acciones rápidas: js/ux.js, un solo manejador. -->
   <script defer src="js/ux.js?v=3"></script>
-  <script type="module" src="js/app.js?v=190"></script>
+  <script type="module" src="js/app.js?v=289"></script>
 <script src="../assets/site/site-nav.js" defer></script>
 </body>
 </html>
