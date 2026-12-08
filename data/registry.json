@@ -233,6 +233,15 @@
       "sha256": "a19acfc41fdfabc3f7d15cd4894097a3166cabf1de70ddd8029f9b74c8b18594",
       "bytes": 2487209,
       "last_modified": "Mon, 30 Nov 2026 20:08:44 GMT"
+    },
+    "2026-47": {
+      "url": "https://www.gob.mx/cms/uploads/attachment/file/1119747/sem47.pdf",
+      "filename": "2026_sem47.pdf",
+      "first_seen_at": "2026-12-08T03:39:19.702079+00:00",
+      "downloaded_at": "2026-12-08T03:39:19.905348+00:00",
+      "sha256": "845d9177049edc83f6bd7577822cd79312918504b52e5ab1868a3c2347745902",
+      "bytes": 2236800,
+      "last_modified": "Mon, 07 Dec 2026 19:31:15 GMT"
     }
   }
 }
