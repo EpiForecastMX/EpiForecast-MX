@@ -440,7 +440,7 @@ banco-optuna:
 ## Evidencia de MLOps y paquete reproducible del artículo de COMIA 2027
 .PHONY: paper-comia
 paper-comia:
-	$(PYTHON) -m scripts.paper_comia_evidencia
+	$(PYTHON) -m scripts.paper_comia_prospectivo
 	$(PYTHON) -m scripts.paper_comia_paquete
 
 ## Rescate de controles: compuerta completa del naive coherente en desarrollo (no publica)

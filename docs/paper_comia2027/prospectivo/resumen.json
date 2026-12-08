@@ -1,0 +1,33 @@
+{
+ "corte_boletin": "2026-W46",
+ "veredictos": {
+  "INCOMPLETE": 118,
+  "PASS": 13,
+  "CONTROL_ONLY": 11,
+  "FAIL": 6
+ },
+ "por_desenlace": {
+  "control_por_construccion": {
+   "CONTROL_ONLY": 0,
+   "FAIL": 0,
+   "INCOMPLETE": 10,
+   "PASS": 0
+  },
+  "control_tras_rechazo": {
+   "CONTROL_ONLY": 11,
+   "FAIL": 0,
+   "INCOMPLETE": 76,
+   "PASS": 0
+  },
+  "portafolio_aceptado": {
+   "CONTROL_ONLY": 0,
+   "FAIL": 6,
+   "INCOMPLETE": 32,
+   "PASS": 13
+  }
+ },
+ "semanas_de_las_sombras": [
+  2
+ ],
+ "padecimientos_en_sombra": 148
+}

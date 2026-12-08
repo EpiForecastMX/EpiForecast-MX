@@ -62,6 +62,7 @@ SCRIPTS = [
     "scripts/banco_sensibilidad.py",
     "scripts/paper_comia_evidencia.py",
     "scripts/paper_comia_paquete.py",
+    "scripts/paper_comia_prospectivo.py",
     "src/epiforecast/banco/ajuste.py",
     "src/epiforecast/banco/ajuste_flujo.py",
     "src/epiforecast/banco/estadistica.py",
