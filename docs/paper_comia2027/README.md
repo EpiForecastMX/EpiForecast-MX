@@ -19,6 +19,12 @@ pronóstico publicado, reentrenó un release ni leyó un año de prueba.
 - Consecuencia para el expediente: el doble ciego exige anonimizar `epiforecast.mx`, el repositorio,
   el IMSS y la autocita del artículo de MICAI 2026 en la versión de envío.
 
+**Actualización del 8-dic-2026 (corte: boletín 46).** La convocatoria se volvió a consultar y no
+cambió. `evidencia/` queda congelada en el 22-nov-2026 (los 152 publicados de entonces) y
+`make paper-comia` ya no la regenera: hoy el registry tiene 146 publicados, porque seis se retiraron
+tras fallar su comprobación de cuatro semanas. Lo nuevo está en `prospectivo/` y en P5. El boletín 47
+(7-dic-2026) aún no está integrado.
+
 ## 1. Preguntas de investigación
 
 - **P1 (MLOps).** ¿Qué mecanismos permitieron pasar de 4 padecimientos a 152 con pronóstico semanal
@@ -171,14 +177,27 @@ Todas las cifras son de desarrollo y vienen de los archivos indicados (copias en
 - Lectura para el artículo: separar nivel y perfil es lo que hace robusto al método; el perfil
   puede excluir años de choque, el nivel no.
 
+### P5. Después de publicar, hasta el boletín 46 (`prospectivo/`)
+
+- **Comprobación de cuatro semanas** (`veredictos.csv`): 30 de 148 la completaron. De los 19
+  portafolios aceptados, 13 PASS y 6 FAIL (diabetes tipo I y II, leucemia en el nacional; cuerpo del
+  útero, pulmón y linfoma de Hodgkin en las bases). Los otros 11 son controles (`CONTROL_ONLY`) y 118
+  siguen con dos o tres semanas. Los seis FAIL se retiraron: 146 en el sitio y 142 del runner.
+  - Asma es PASS con una semana (W42) cuyo boletín ya era público al emitir.
+- **Sombras congeladas el 22-nov** (`sombras.csv`, `sombras_pruebas.csv`; S1, S2 y S3 en el artículo
+  son v2, v3 y v4): dos semanas, 148 padecimientos. Cambio mediano del sMAPE nacional frente al
+  control: v2 0.0 %, v3 −9.8 % (IC de −17.5 a 0.0; Holm p = 0.006) y v4 −16.2 % (de −26.6 a −5.3;
+  p < 0.001). En el sMAPE de bases, v2 y v3 son peores y v4 no difiere (p = 0.055).
+  - Holm se aplica por métrica sobre cuatro comparaciones (las tres sombras y lo publicado).
+
 ## 5. Lo que no se puede afirmar
 
 - Que 152 padecimientos tengan pronóstico **validado**: 97 de 148 son el naive estacional
   publicado como control (65.5 %). La cifra correcta es cobertura con gobierno, no validación.
 - Que los motores de la ronda 2 o los «top3» sean superiores fuera de muestra: se construyeron
   después de ver la ronda 1 en los mismos pliegues (familia exploratoria).
-- Que haya evidencia prospectiva: la validación semanal está en 0 a 2 de 4 semanas y las sombras v2 y
-  v3 se miden a partir del boletín 45. Es un protocolo prerregistrado, no un resultado.
+- Que la evidencia prospectiva sea concluyente: son cuatro semanas en 30 padecimientos, dos o tres en
+  los demás y dos en las sombras. Alcanza para reportar veredictos, no para adoptar una sombra.
 - Que la prueba única de 2025 esté impuesta por código: hoy es un procedimiento con registro
   auditado (la selección congelada sí la exige el código).
 - Diebold-Mariano: se retiró, porque con un solo origen la serie de pérdidas mezcla horizontes.
@@ -237,7 +256,8 @@ hiperparámetros, epidemiología y MLOps con revisión adversarial para COMIA.
 
 1. Convocatoria confirmada (encabezado). Decidir idioma (inglés para CCIS) y preparar una versión
    anonimizada para el doble ciego antes del 17 de enero de 2027.
-2. Acumular de 4 a 8 boletines de las sombras v2 y v3 (desde el 45) para tener evidencia prospectiva.
+2. Acumular de 4 a 8 boletines de las sombras v2, v3 y v4 (van dos: 45 y 46) y refrescar P5 antes del
+   envío con `make paper-comia` (actualizar `BOLETIN` en el script).
 3. Sensibilidad sin 2020–2021: hecha (P4).
 4. Medir las revisiones del boletín para una misma semana en boletines sucesivos.
 5. Depósito público (Zenodo) de los agregados y manifiestos, con DOI.
