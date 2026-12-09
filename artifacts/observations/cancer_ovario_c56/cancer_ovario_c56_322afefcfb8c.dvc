@@ -1,0 +1,6 @@
+outs:
+- md5: a142d4b01305c1a12a8956172b243a57.dir
+  size: 5708395
+  nfiles: 20
+  hash: md5
+  path: cancer_ovario_c56_322afefcfb8c

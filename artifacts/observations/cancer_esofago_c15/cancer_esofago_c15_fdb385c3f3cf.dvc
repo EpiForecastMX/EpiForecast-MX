@@ -1,0 +1,6 @@
+outs:
+- md5: 56bf198ae9e8ce1bc6c928b9d02fe91f.dir
+  size: 11558293
+  nfiles: 20
+  hash: md5
+  path: cancer_esofago_c15_fdb385c3f3cf
