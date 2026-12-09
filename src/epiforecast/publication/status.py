@@ -70,9 +70,16 @@ VERDICTS: tuple[str, ...] = (
     VERDICT_FAIL,
     VERDICT_CONTROL_ONLY,
 )
-# Sólo un veredicto habilita el modo público. FAIL nunca; INCOMPLETE únicamente porque el usuario
-# autorizó publicación condicionada, y jamás se representa como PASS.
-VERDICTS_PUBLICABLES: tuple[str, ...] = (VERDICT_INCOMPLETE, VERDICT_PASS, VERDICT_CONTROL_ONLY)
+# Los cuatro veredictos habilitan el modo público, cada uno con su etiqueta derivada. INCOMPLETE
+# porque el autor autorizó publicar con validación en curso, y jamás se representa como PASS. FAIL
+# desde el boletín 47 de 2026, por orden del autor («Publicar con FAIL»; «si cambia las reglas»,
+# 9-dic-2026): se publica con la etiqueta «Validación prospectiva NO superada», nunca como validado.
+VERDICTS_PUBLICABLES: tuple[str, ...] = (
+    VERDICT_INCOMPLETE,
+    VERDICT_PASS,
+    VERDICT_FAIL,
+    VERDICT_CONTROL_ONLY,
+)
 
 Period = tuple[int, int]
 
