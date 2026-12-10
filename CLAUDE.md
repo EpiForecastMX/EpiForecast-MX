@@ -41,6 +41,22 @@ Dashboard (sección `#registro`, pie, portada y EpiBot); el fixture del shell se
 
 # CLAUDE.md: Guia de Desarrollo EpiForecast-MX
 
+## Paso semanal vigente: boletín 47 y FAIL publicable — 9-dic-2026
+
+Prevalece sobre la sección del boletín 46. El boletín 47 (`2026_sem47.pdf`, sha256 `845d9177…5902`, primera
+disponibilidad comprobada 2026-12-08T03:39:19Z por el scraper del CI) dejó a los 142 del runner en 59 `INCOMPLETE`,
+53 `CONTROL_ONLY`, 20 `PASS` y 10 `FAIL`. **Regla nueva, por orden del autor («Publicar con FAIL»; «si cambia las
+reglas»): FAIL es publicable** (`VERDICTS_PUBLICABLES` en `src/epiforecast/publication/status.py` y en
+`epibot/scripts/lib/candidate.mjs` del Dashboard), rotulado «Validación prospectiva NO superada (n/4 semanas)» en
+todas las superficies y nunca como validado; un FAIL ya no detiene la semana. Los diez FAIL (alimentaria A05, calor
+T67, hipertensivos del embarazo O10, hepatitis A B15, mal del pinto A67, otras hepatitis B17, paratifoidea A01.1,
+shigelosis A03, vehículos V20, vulvovaginitis N76) siguen publicados. Publicados: **146 en el sitio y 142 del
+runner**. Integrado en backend PR #119 (`004d555d`) y Dashboard PR #187 (`add454a5`). Base del paso siguiente
+(semana fuente 48): `planes/oneplus_actualizacion_2026-10-01/sesion_20261002T141558/ingestion_observado_W47/candidato_completo/`
+(sha256 `90ad8eeedf7fecd40661aa88ca9cb86c9ddb197d3b727d9bbeb03fd89109e1af`). Pendiente del autor: P. falciparum en el
+radar quedó con exploratorio plano en 0 porque el boletín 47 rectificó dos casos (acumulado de 6 a 5). Métricas de
+los FAIL, decisión y evidencia: `planes/boletin_2026_sem47_2026-12-09/`.
+
 ## Paso semanal vigente: boletín 46 y retiro de seis — 1-dic-2026
 
 Prevalece sobre la sección del boletín 45 y sobre los conteos «152 en el sitio / 148 del runner». El boletín 46
