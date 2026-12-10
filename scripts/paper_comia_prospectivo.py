@@ -1,9 +1,9 @@
-"""Evidencia posterior a la publicación para el artículo de COMIA 2027 (corte: boletín 46).
+"""Evidencia posterior a la publicación para el artículo de COMIA 2027 (corte: boletín 47).
 
 Sólo lee lo ya registrado: los veredictos de cuatro semanas (config/publication/*/) y la validación
 de las sombras congeladas (runs/sombra_v*/). No pronostica, no re-emite y no toca releases.
 
-Escribe en docs/paper_comia2027/prospectivo/: veredictos.csv, sombras.csv, sombras_pruebas.csv y
+Escribe en docs/paper_comia2027/prospectivo/ (con el cambio frente al control por alcance del gate): veredictos.csv, sombras.csv, sombras_pruebas.csv y
 resumen.json. El desenlace de cada padecimiento sale del corte del 22-nov-2026
 (evidencia/padecimientos.csv), que no se regenera: describe los 152 publicados de entonces.
 """
@@ -16,11 +16,12 @@ from pathlib import Path
 import pandas as pd
 
 from epiforecast.banco import estadistica as est
+from epiforecast.registry import load_registry
 
 _ROOT = Path(__file__).resolve().parents[1]
 DOC = _ROOT / "docs" / "paper_comia2027"
 OUT = DOC / "prospectivo"
-BOLETIN = "2026-W46"
+BOLETIN = "2026-W47"
 SOMBRAS = {
     "sombra_v2": "sombra_v2_20261122_4ba61a03dc",
     "sombra_v3": "sombra_v3_20261122_c0f26063ce",
@@ -33,12 +34,36 @@ def _json(ruta: Path) -> dict[str, object]:
     return data
 
 
+ALCANCES = {
+    "smape_national_general": "nacional",
+    "smape_base": "bases",
+    "smape_products": "productos",
+}
+
+
+def _alcances(ruta: Path) -> dict[str, object]:
+    """Cambio % frente al control y si pasa, por alcance del gate (vacío si no hay veredicto)."""
+    if not ruta.exists():
+        return {}
+    scopes = _json(ruta).get("scopes") or {}
+    assert isinstance(scopes, dict)
+    out: dict[str, object] = {}
+    for clave, nombre in ALCANCES.items():
+        if clave in scopes:
+            out[f"cambio_{nombre}_pct"] = round(float(scopes[clave]["degradation_pct"]), 4)
+            out[f"pasa_{nombre}"] = bool(scopes[clave]["passes"])
+    return out
+
+
 def veredictos() -> pd.DataFrame:
+    registro = load_registry()
     desenlace = pd.read_csv(DOC / "evidencia" / "padecimientos.csv").set_index("disease_id")
     filas = []
     for ruta in sorted((_ROOT / "config" / "publication").glob("*/prospective_status.json")):
         d = ruta.parent.name
         s = _json(ruta)
+        alta = registro.get(d)
+        assert alta is not None, d
         prov = _json(ruta.parent / "bulletin_provenance.json")["bulletins"]
         assert isinstance(prov, list)
         semanas = s["completed_weeks"]
@@ -48,12 +73,14 @@ def veredictos() -> pd.DataFrame:
                 "disease_id": d,
                 "desenlace": desenlace.loc[d, "desenlace"],
                 "veredicto": s["verdict"],
+                "publicado_al_corte": str(alta.lifecycle) == "published",
                 "semanas": s["weeks_available"],
                 "primera": "-W".join(map(str, semanas[0])) if semanas else "",
                 "ultima": "-W".join(map(str, semanas[-1])) if semanas else "",
                 "boletines_previos_a_la_emision": sum(
                     not b["after_emission"]["first_available"] for b in prov
                 ),
+                **_alcances(ruta.parent / "prospective_evaluation.json"),
             }
         )
     return pd.DataFrame(filas)
@@ -90,10 +117,17 @@ def main() -> int:
     s.to_csv(OUT / "sombras.csv", index=False)
     p.to_csv(OUT / "sombras_pruebas.csv", index=False)
     cruce = pd.crosstab(v["desenlace"], v["veredicto"])
+    fail = v[v["veredicto"] == "FAIL"]
     res = {
         "corte_boletin": BOLETIN,
         "veredictos": v["veredicto"].value_counts().to_dict(),
         "por_desenlace": {str(k): f.to_dict() for k, f in cruce.iterrows()},
+        "fail_por_alcance": {
+            n: int((~fail[f"pasa_{n}"].astype(bool)).sum()) for n in ALCANCES.values()
+        },
+        "fail_publicados": sorted(fail.loc[fail["publicado_al_corte"], "disease_id"]),
+        "fail_retirados": sorted(fail.loc[~fail["publicado_al_corte"], "disease_id"]),
+        "fail_mejor_que_control_en_bases": int((fail["cambio_bases_pct"] < 0).sum()),
         "semanas_de_las_sombras": sorted(int(x) for x in s["semanas"].unique()),
         "padecimientos_en_sombra": int(s["disease_id"].nunique()),
     }
