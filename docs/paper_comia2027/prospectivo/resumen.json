@@ -1,10 +1,10 @@
 {
- "corte_boletin": "2026-W46",
+ "corte_boletin": "2026-W47",
  "veredictos": {
-  "INCOMPLETE": 118,
-  "PASS": 13,
-  "CONTROL_ONLY": 11,
-  "FAIL": 6
+  "INCOMPLETE": 59,
+  "CONTROL_ONLY": 53,
+  "PASS": 20,
+  "FAIL": 16
  },
  "por_desenlace": {
   "control_por_construccion": {
@@ -14,20 +14,47 @@
    "PASS": 0
   },
   "control_tras_rechazo": {
-   "CONTROL_ONLY": 11,
+   "CONTROL_ONLY": 53,
    "FAIL": 0,
-   "INCOMPLETE": 76,
+   "INCOMPLETE": 34,
    "PASS": 0
   },
   "portafolio_aceptado": {
    "CONTROL_ONLY": 0,
-   "FAIL": 6,
-   "INCOMPLETE": 32,
-   "PASS": 13
+   "FAIL": 16,
+   "INCOMPLETE": 15,
+   "PASS": 20
   }
  },
+ "fail_por_alcance": {
+  "nacional": 11,
+  "bases": 4,
+  "productos": 3
+ },
+ "fail_publicados": [
+  "alimentaria_a05",
+  "calor_t67",
+  "embarazo_hipertensivos_o10",
+  "hepatitis_a_b15",
+  "mal_del_pinto_a67",
+  "otras_hepatitis_b17",
+  "paratifoidea_a011",
+  "shigelosis_a03",
+  "vehiculos_v20",
+  "vulvovaginitis_n76"
+ ],
+ "fail_retirados": [
+  "cancer_cuerpo_utero_c54",
+  "cancer_pulmon_c33",
+  "diabetes_t1",
+  "diabetes_t2",
+  "leucemia_c91",
+  "linfoma_hodgkin_c81"
+ ],
+ "fail_mejor_que_control_en_bases": 10,
  "semanas_de_las_sombras": [
-  2
+  2,
+  3
  ],
  "padecimientos_en_sombra": 148
 }
