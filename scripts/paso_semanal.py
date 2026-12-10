@@ -5,12 +5,13 @@ Un boletín nuevo exige, para cada padecimiento con ``lifecycle: published`` y b
 
     revisa     prerequisitos: puntero, bundle sellado, shard original y estado prospectivo válido
     observa    registro prospectivo de la semana (``prospective_week``) en seco o con ``--write``;
-               un FAIL no corta el registro de los demás, pero la semana no se publica
+               un FAIL no corta el registro de los demás y sale con rc 3 para que se lea
     consolida  une al consolidado semanal las filas de la semana, sólo añadiendo, y verifica paridad
     vistas     regenera cada vista desde su shard ORIGINAL y la instala en el frontend
 
-Falla cerrado: un FAIL prospectivo, un prerequisito ausente o una paridad rota detienen la semana
-para todos (rc distinto de cero). Nada de esto sube a DVC, fusiona ni despliega: eso lo decide el
+Falla cerrado: un prerequisito ausente o una paridad rota detienen la semana para todos (rc
+distinto de cero). Un FAIL prospectivo devuelve rc 3 en ``observa`` para que el operador lo vea;
+desde el boletín 47 de 2026 es publicable con su etiqueta, por orden del autor. Nada de esto sube a DVC, fusiona ni despliega: eso lo decide el
 autor. El carril legacy (Depresión, Parkinson, Alzheimer, Dengue) sigue en el productor v5.
 """
 

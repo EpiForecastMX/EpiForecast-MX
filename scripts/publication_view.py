@@ -131,7 +131,8 @@ def build_view(disease_id: str, shard_root: Path) -> dict[str, Any]:
     disease = registry.require(disease_id)
     equal(f"{disease.id}: lifecycle", disease.lifecycle, "published")
     estado = load_declared_status(disease.id)
-    # La vista alimenta el sitio: un FAIL se conserva como evidencia y detiene la semana, no se pinta.
+    # La vista alimenta el sitio. Desde el boletín 47 de 2026 un FAIL se publica con su etiqueta
+    # «Validación prospectiva NO superada»; un veredicto fuera de VERDICTS_PUBLICABLES no se pinta.
     require(
         estado.publishable, f"{disease.id}: veredicto {estado.verdict}; no se genera vista pública"
     )

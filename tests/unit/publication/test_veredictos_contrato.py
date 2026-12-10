@@ -17,5 +17,6 @@ def test_lista_de_veredictos_igual_a_la_del_frontend() -> None:
     assert VERDICTS == ("INCOMPLETE", "PASS", "FAIL", "CONTROL_ONLY")
 
 
-def test_fail_es_el_unico_veredicto_no_publicable() -> None:
-    assert set(VERDICTS) - set(VERDICTS_PUBLICABLES) == {"FAIL"}
+def test_los_cuatro_veredictos_son_publicables() -> None:
+    # Desde el boletín 47 de 2026 (orden del autor) un FAIL se publica con su etiqueta.
+    assert set(VERDICTS_PUBLICABLES) == set(VERDICTS)

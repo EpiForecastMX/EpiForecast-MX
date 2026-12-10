@@ -1,0 +1,6 @@
+outs:
+- md5: 33d000c222919041f08e7cdaf3cdc51c.dir
+  size: 31261536
+  nfiles: 20
+  hash: md5
+  path: bocio_e01_5001442b4114

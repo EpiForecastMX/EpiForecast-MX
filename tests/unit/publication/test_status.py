@@ -342,14 +342,15 @@ def test_coherencia_entre_veredicto_y_conteos(tmp_path):
         load_declared_status(OTRO, config_root_path=raiz)
 
 
-def test_un_fail_no_es_publicable_pero_si_cargable(tmp_path):
+def test_un_fail_es_cargable_y_publicable(tmp_path):
     gate = _gate()
     ev = _evaluacion(gate, completed_weeks=list(gate.target_weeks))
     ev = _evaluacion_con_veredicto(gate, VERDICT_FAIL)
     raiz = _escribir(tmp_path, gate, _status(gate, ev), evaluacion=ev)
     cap = load_declared_status(OTRO, config_root_path=raiz)
     assert cap.verdict == VERDICT_FAIL
-    assert cap.publishable is False
+    assert cap.publishable is True
+    assert cap.status.progress_label() == "Validación prospectiva NO superada (4/4 semanas)"
 
 
 # ── Etiqueta derivada ─────────────────────────────────────────────────────────────────────────
@@ -542,7 +543,7 @@ def test_un_control_o_candidato_inventado_no_llega_a_la_capability(tmp_path):
 
 
 @real
-def test_el_modo_public_exige_estado_y_rechaza_un_fail(sede, monkeypatch, tmp_path):
+def test_el_modo_public_exige_estado_y_admite_un_fail(sede, monkeypatch, tmp_path):
     publicado = dataclasses.replace(registry.require(af.DISEASE), lifecycle="published")
     release_id = str(publicado.artifact_source.release_id)
     fallido = _capability_real(
@@ -561,15 +562,15 @@ def test_el_modo_public_exige_estado_y_rechaza_un_fail(sede, monkeypatch, tmp_pa
             pointer_release_id=release_id,
         )
 
-    # Con FAIL: nunca habilita el modo público.
-    with pytest.raises(ArtifactValidationError, match="no habilita publicación"):
-        compile_release(
-            disease_id=af.DISEASE,
-            mode=MODE_PUBLIC,
-            releases_root=sede,
-            pointer_release_id=release_id,
-            status=fallido,
-        )
+    # Con FAIL: desde el boletín 47 de 2026 (orden del autor) se publica con su etiqueta.
+    compilado = compile_release(
+        disease_id=af.DISEASE,
+        mode=MODE_PUBLIC,
+        releases_root=sede,
+        pointer_release_id=release_id,
+        status=fallido,
+    )
+    assert compilado.label.startswith("Validación prospectiva NO superada")
 
 
 @real

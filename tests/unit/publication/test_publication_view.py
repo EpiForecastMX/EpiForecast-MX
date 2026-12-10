@@ -172,7 +172,7 @@ def test_un_aceptado_igual_al_control_lo_declara(monkeypatch, tmp_path):
     assert "caida_al_control" not in v
 
 
-def test_un_fail_no_genera_vista_publica(monkeypatch, tmp_path):
+def test_un_veredicto_no_publicable_no_genera_vista(monkeypatch, tmp_path):
     shard = _vista_sintetica(monkeypatch, tmp_path, publicable=False)
     with pytest.raises(ArtifactValidationError, match="FAIL"):
         vista.build_view("x", shard)
