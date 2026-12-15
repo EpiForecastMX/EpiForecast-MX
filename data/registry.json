@@ -242,6 +242,15 @@
       "sha256": "845d9177049edc83f6bd7577822cd79312918504b52e5ab1868a3c2347745902",
       "bytes": 2236800,
       "last_modified": "Mon, 07 Dec 2026 19:31:15 GMT"
+    },
+    "2026-48": {
+      "url": "https://www.gob.mx/cms/uploads/attachment/file/1120888/sem48.pdf",
+      "filename": "2026_sem48.pdf",
+      "first_seen_at": "2026-12-15T11:33:30.624520+00:00",
+      "downloaded_at": "2026-12-15T11:33:30.765169+00:00",
+      "sha256": "29be83f6f498a4749fb6624e7b83214e7cea42972d459f6a570ce03aa52dbc10",
+      "bytes": 2092659,
+      "last_modified": "Mon, 14 Dec 2026 18:59:13 GMT"
     }
   }
 }
