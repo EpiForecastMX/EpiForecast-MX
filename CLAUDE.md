@@ -41,7 +41,21 @@ Dashboard (sección `#registro`, pie, portada y EpiBot); el fixture del shell se
 
 # CLAUDE.md: Guia de Desarrollo EpiForecast-MX
 
-## Paso semanal vigente: boletín 47 y FAIL publicable — 9-dic-2026
+## Paso semanal vigente: boletín 48, los 142 con veredicto final — 16-dic-2026
+
+Prevalece sobre la sección del boletín 47, cuya regla de FAIL publicable sigue vigente. El boletín 48
+(`2026_sem48.pdf`, sha256 `29be83f6…bc10`, primera disponibilidad comprobada 2026-12-15T11:33:30Z) completó las cuatro
+semanas de los 142 del runner: 97 `CONTROL_ONLY`, 26 `PASS` y 19 `FAIL`; no queda ningún `INCOMPLETE`. Los nueve FAIL
+nuevos (envenenamiento por analgésicos X60, gonocócica A54, herida por arma de fuego W32, herpes genital A60.0,
+intoxicación por alcohol F10.0, neumococo A40, objeto cortante X78, salto de lugar elevado X80 y violencia intrafamiliar
+Y07) siguen publicados como «Validación prospectiva NO superada». Publicados: **146 en el sitio y 142 del runner**.
+Integrado en backend PR #123 y Dashboard PR #188. Base del paso siguiente (semana fuente 49):
+`planes/oneplus_actualizacion_2026-10-01/sesion_20261002T141558/ingestion_observado_W48/candidato_completo/`
+(sha256 `a562eb99ffa921092f350ce5a755e157c9cb1424757b9af93d9364f19cf6016a`). Al cambiar un veredicto, correr en el
+Dashboard `node scripts/textos_validacion.mjs --write`, que pone al día el texto fijo de portada y fichas.
+Evidencia: `planes/boletin_2026_sem48_2026-12-16/`.
+
+## Paso semanal anterior: boletín 47 y FAIL publicable — 9-dic-2026
 
 Prevalece sobre la sección del boletín 46. El boletín 47 (`2026_sem47.pdf`, sha256 `845d9177…5902`, primera
 disponibilidad comprobada 2026-12-08T03:39:19Z por el scraper del CI) dejó a los 142 del runner en 59 `INCOMPLETE`,

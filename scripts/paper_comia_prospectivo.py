@@ -1,4 +1,4 @@
-"""Evidencia posterior a la publicación para el artículo de COMIA 2027 (corte: boletín 47).
+"""Evidencia posterior a la publicación para el artículo de COMIA 2027 (corte: boletín 48).
 
 Sólo lee lo ya registrado: los veredictos de cuatro semanas (config/publication/*/) y la validación
 de las sombras congeladas (runs/sombra_v*/). No pronostica, no re-emite y no toca releases.
@@ -21,7 +21,7 @@ from epiforecast.registry import load_registry
 _ROOT = Path(__file__).resolve().parents[1]
 DOC = _ROOT / "docs" / "paper_comia2027"
 OUT = DOC / "prospectivo"
-BOLETIN = "2026-W47"
+BOLETIN = "2026-W48"
 SOMBRAS = {
     "sombra_v2": "sombra_v2_20261122_4ba61a03dc",
     "sombra_v3": "sombra_v3_20261122_c0f26063ce",
