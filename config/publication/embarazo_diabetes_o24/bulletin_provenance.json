@@ -79,6 +79,26 @@
         "modified_utc": "2026-12-07T17:53:24+00:00"
       },
       "sha256": "845d9177049edc83f6bd7577822cd79312918504b52e5ab1868a3c2347745902"
+    },
+    {
+      "after_emission": {
+        "captured": true,
+        "created": true,
+        "first_available": true
+      },
+      "bytes": 2092659,
+      "captured_utc": "2026-12-16T06:53:14.049181+00:00",
+      "first_available_evidence": "Primera captura verificable propia: scraper del CI (data/registry.json 2026-48, first_seen_at 2026-12-15T11:33:30.624520Z, commit 90114d0e); PDF48 sha256 29be83f6f498a4749fb6624e7b83214e7cea42972d459f6a570ce03aa52dbc10; evidencia /Users/haowei/Documents/Integrador/planes/boletin_2026_sem48_2026-12-16/fuente/DISPONIBILIDAD.json; CreationDate (14-dic 16:52Z) y Last-Modified (14-dic 18:59Z) no equivalen a disponibilidad",
+      "first_available_utc": "2026-12-15T11:33:30+00:00",
+      "name": "2026_sem48.pdf",
+      "pdf_metadata": {
+        "created_raw": "D:20261214105210-06'00'",
+        "created_utc": "2026-12-14T16:52:10+00:00",
+        "error": null,
+        "modified_raw": "D:20261214105210-06'00'",
+        "modified_utc": "2026-12-14T16:52:10+00:00"
+      },
+      "sha256": "29be83f6f498a4749fb6624e7b83214e7cea42972d459f6a570ce03aa52dbc10"
     }
   ],
   "disease_id": "embarazo_diabetes_o24",

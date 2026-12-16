@@ -1,0 +1,6 @@
+outs:
+- md5: fa309c7e9d5e1592e67e476ac80c3905.dir
+  size: 11041512
+  nfiles: 20
+  hash: md5
+  path: cancer_rinon_c64_dcbd8ddbef1f
