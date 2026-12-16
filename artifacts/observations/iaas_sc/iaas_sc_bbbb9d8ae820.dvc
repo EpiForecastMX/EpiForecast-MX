@@ -1,0 +1,6 @@
+outs:
+- md5: d4b107302b65a8dcd2c216603af9f34f.dir
+  size: 31760653
+  nfiles: 20
+  hash: md5
+  path: iaas_sc_bbbb9d8ae820
