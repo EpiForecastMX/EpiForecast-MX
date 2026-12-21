@@ -46,7 +46,7 @@ CALASS = {
     "tag": "Congresos y premios",
     "featured": True,
     "title": "EpiForecast-MX se presentó en el CALASS 2026, en Montréal",
-    "body": ["<p>La <strong>Comunicación 75</strong> ante la ALASS, en Montréal.</p>"],
+    "body": ["La <strong>Comunicación 75</strong> ante la ALASS, en Montréal."],
 }
 W27 = {
     "date": "21 de julio de 2026",
@@ -174,9 +174,9 @@ def test_falla_en_seco_si_falta_el_bloque_o_news_json(tmp_path: Path) -> None:
     _escribe_news(tmp_path, [item, CALASS])
     with pytest.raises(ValueError, match="newsBannerRow"):
         bump_static_html(data, item, tmp_path)
-    # y si news.json no lleva la nota semanal primero, tampoco escribe nada
+    # y si news.json no trae la nota semanal, tampoco escribe nada
     (tmp_path / "index.html").write_text(PORTADA, encoding="utf-8")
-    _escribe_news(tmp_path, [CALASS, item])
+    _escribe_news(tmp_path, [CALASS])
     with pytest.raises(ValueError, match="upsert_news"):
         bump_static_html(data, item, tmp_path)
     assert "CALASS 2026, en Montréal</div>" in (tmp_path / "index.html").read_text(
@@ -210,7 +210,7 @@ def test_la_nota_semanal_no_publica_cifras_de_desempeno() -> None:
 
     item = build_item(_data_w39())
     texto = " ".join(item["body"]) + " " + SUB_NEUTRAL + " " + item["summary"]
-    assert "semana 39" in texto and "(27 de septiembre al 3 de octubre)" in texto
+    assert "semana 39" in texto and "(del 27 de septiembre al 3 de octubre)" in texto
     assert not re.search(r"(?i)smape|mase|precisi|desv|&#37;|%", texto)
 
 
@@ -227,21 +227,34 @@ def test_la_nota_semanal_es_corta_y_sin_estilos() -> None:
     assert len(item["summary"]) <= 150
     assert len(re.sub(r"<[^>]+>", "", cuerpo).split()) <= 90
     assert "style=" not in cuerpo and "38 y 39" not in cuerpo
-    assert "26 superaron la validación prospectiva, 19 no la superaron y 97 se publican" in cuerpo
-    assert "De los 142 que se suman a los cuatro padecimientos originales" in cuerpo
+    assert (
+        "26 cuentan con modelos que superaron la validación prospectiva, 19 con modelos que no la "
+        "superaron y 97 se presentan mediante controles estacionales no validados" in cuerpo
+    )
+    assert "Además de los cuatro padecimientos originales" in cuerpo
 
 
 # ── cierre W39: la nota sin Tableau, con entradas explícitas e idempotente ─────────────────────
+
+
+def _nombres_entidades() -> list[str]:
+    from epiforecast.data.epi_geo_exposure import load_geo_catalog
+
+    cat = load_geo_catalog()
+    return [cat.entity(c).nombre_canonico for c in cat.cve_ents()]
+
+
+_ENTIDADES = _nombres_entidades()
 
 
 def _boletin(tmp_path: Path, semanas: dict[str, int]) -> Path:
     import pandas as pd
 
     filas = [
-        {"Anio": 2026, "Semana": s, "Entidad": f"E{e}", "Padecimiento": pad}
+        {"Anio": 2026, "Semana": s, "Entidad": e, "Padecimiento": pad}
         for pad, ultima in semanas.items()
         for s in range(37, ultima + 1)
-        for e in range(32)
+        for e in _ENTIDADES
     ]
     ruta = tmp_path / "boletin.csv"
     pd.DataFrame(filas).to_csv(ruta, index=False)
@@ -339,7 +352,7 @@ def test_reaplicar_la_semana_no_anade_ni_reescribe_y_no_lee_tableau(
     ) == primero
     items = json.loads(primero[0])["items"]
     assert [it["title"] for it in items].count(
-        "Se integró la semana epidemiológica 39 de 2026"
+        "EpiForecast incorpora el boletín de la semana 39 de 2026"
     ) == 1
     assert items[0]["iso"] == "2026-10-14" and len(items) == 3
     assert "Boletín 39 · 2026" in primero[1].decode()
@@ -596,7 +609,8 @@ def test_el_id_fijo_manda_y_corregir_el_titulo_no_rompe_el_enlace(tmp_path: Path
 
     fija = {**CALASS, "id": "nota-2026-08-27-ancla-antigua", "title": "Otro título"}
     assert nota_ancla(fija) == "nota-2026-08-27-ancla-antigua"
-    assert anclas([fija, fija]) == ["nota-2026-08-27-ancla-antigua"] * 2  # el id no se sufija
+    with pytest.raises(ValueError, match="id fijo repetido"):
+        anclas([fija, fija])
     news = tmp_path / "news.json"
     vieja = {
         **build_item(_data_w39()),
@@ -646,3 +660,104 @@ def test_solo_estaticos_reescribe_sin_red_y_reporta_sin_cambios(tmp_path: Path) 
     antes = {p.name: p.read_bytes() for p in tmp_path.iterdir()}
     assert main(["--solo-estaticos", "--dashboard", str(tmp_path)]) == 0
     assert {p.name: p.read_bytes() for p in tmp_path.iterdir()} == antes
+
+
+# ── enmiendas de la auditoría de Astra (20-dic-2026) ───────────────────────────────────────────
+
+
+def _nota(i: int, tipo: str, iso: str = "2026-12-01") -> dict:
+    return {"id": f"nota-{i}", "iso": iso, "type": tipo, "title": f"N{i}", "body": ["x"]}
+
+
+def test_la_portada_reserva_la_semanal_y_prefiere_categorias_distintas() -> None:
+    from scripts.build_news_weekly import indices_portada
+
+    items = [
+        _nota(0, "cobertura"),
+        _nota(1, "cobertura"),
+        _nota(2, "semanal"),
+        _nota(3, "semanal"),
+        _nota(4, "correccion"),
+    ]
+    assert indices_portada(items) == [0, 2, 4]
+    # sin fecha nunca entra, aunque vaya primero
+    assert indices_portada([{**_nota(9, "plataforma"), "iso": ""}, *items]) == [1, 3, 5]
+    # sin semanal: las tres más recientes con fecha
+    assert indices_portada([_nota(0, "congreso"), _nota(1, "congreso"), _nota(2, "congreso")]) == [
+        0,
+        1,
+        2,
+    ]
+
+
+def test_un_ancla_calculada_no_puede_chocar_con_un_id_fijo() -> None:
+    from scripts.build_news_weekly import anclas, nota_ancla
+
+    libre = {"iso": "2026-08-27", "title": "Hola"}
+    fija = {"id": nota_ancla(libre), "iso": "2026-08-28", "title": "Otra"}
+    with pytest.raises(ValueError):
+        anclas([fija, libre])
+
+
+def test_el_archivo_valida_fecha_resumen_marcado_y_categoria() -> None:
+    from scripts.news_archivo import tipo_editorial, valida_items
+
+    base = {
+        "iso": "2026-12-20",
+        "date": "20 de diciembre de 2026",
+        "type": "cobertura",
+        "title": "T",
+        "body": ["Texto corto."],
+    }
+    valida_items([base])
+    assert tipo_editorial({**base, "type": "datos"}) == "semanal"
+    for malo, patron in [
+        ({**base, "iso": "2026-02-30"}, ""),
+        ({**base, "date": "21 de diciembre de 2026"}, "fecha"),
+        ({**base, "summary": "x" * 151}, "150"),
+        ({**base, "body": ["<p>x</p>"]}, "marcado"),
+        ({**base, "body": ['<strong style="color:red">x</strong>']}, ""),
+        ({**base, "body": [" ".join(["palabra"] * 71)]}, "resumen"),
+        ({**base, "type": "otra"}, "rótulo"),
+    ]:
+        with pytest.raises(ValueError, match=patron):
+            valida_items([malo])
+
+
+def test_upsert_corrige_en_su_lugar_y_conserva_lo_historico(tmp_path: Path) -> None:
+    import json
+
+    from scripts.build_news_weekly import build_item, upsert_news
+
+    news = tmp_path / "news.json"
+    vieja = {
+        **build_item(_data_w39()),
+        "id": "nota-w39",
+        "iso": "2026-10-14",
+        "nota_historica": "aviso",
+    }
+    news.write_text(json.dumps({"items": [CALASS, vieja]}), encoding="utf-8")
+    puesta = upsert_news(build_item({**_data_w39(), "estados": {"PASS": 1}}), news)
+    items = json.loads(news.read_text(encoding="utf-8"))["items"]
+    assert [it.get("week") for it in items] == [None, 39]  # no se mueve
+    assert puesta["nota_historica"] == "aviso" and puesta["id"] == "nota-w39"
+    news.write_text(json.dumps({"items": [vieja, vieja]}), encoding="utf-8")
+    with pytest.raises(ValueError):
+        upsert_news(build_item(_data_w39()), news)
+
+
+def test_la_semana_vigente_exige_las_32_entidades_del_catalogo(tmp_path: Path) -> None:
+    import pandas as pd
+    from scripts.build_news_weekly import semana_vigente
+
+    ruta = _boletin(tmp_path, TODOS)
+    df = pd.read_csv(ruta)
+    df.loc[df["Entidad"] == _ENTIDADES[0], "Entidad"] = "Atlántida"
+    df.to_csv(ruta, index=False)
+    with pytest.raises(Exception, match="Atlántida"):
+        semana_vigente(ruta)
+    # 31 entidades en la última semana: vale la anterior, completa
+    df = pd.read_csv(_boletin(tmp_path, TODOS))
+    df = df[~((df["Semana"] == 39) & (df["Entidad"] == _ENTIDADES[5]))]
+    df.to_csv(ruta, index=False)
+    assert semana_vigente(ruta) == (2026, 38)
