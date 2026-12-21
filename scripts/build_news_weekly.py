@@ -33,6 +33,7 @@ from typing import Any
 import unicodedata
 
 import pandas as pd
+from scripts.news_archivo import TIPOS, es_semanal, render_archivo
 
 from epiforecast import registry
 from epiforecast.publication.status import load_declared_status
@@ -234,13 +235,14 @@ def build_item(data: dict[str, Any], fecha: datetime | None = None) -> dict[str,
         txt = _estados_txt(estados, len(registry.legacy_published()))
         if txt:
             body.append(txt)
-    return {
-        "date": _fecha_es(hoy),
+    item: dict[str, Any] = {
         "iso": hoy.strftime("%Y-%m-%d"),
-        "type": "datos",
-        "tag": "Datos",
-        "featured": False,
-        "title": f"Ya contamos con la semana epidemiológica {wk} de {year}",
+        "date": _fecha_es(hoy),
+        "type": "semanal",
+        "tag": TIPOS["semanal"],
+        "year": year,
+        "week": wk,
+        "title": f"Se integró la semana epidemiológica {wk} de {year}",
         "summary": resumen,
         "body": body,
         "link": {
@@ -252,25 +254,36 @@ def build_item(data: dict[str, Any], fecha: datetime | None = None) -> dict[str,
             ),
         },
     }
+    # El ancla se fija al publicarse: corregir el título después ya no rompe los enlaces.
+    return {"id": nota_ancla(item), **item}
+
+
+def _misma_nota(a: dict[str, Any], b: dict[str, Any]) -> bool:
+    """Una nota semanal se reconoce por su año y semana; las demás, por su título."""
+    if es_semanal(a) and es_semanal(b) and a.get("week") is not None:
+        return (a.get("year"), a.get("week")) == (b.get("year"), b.get("week"))
+    return a.get("title") == b.get("title")
 
 
 def upsert_news(item: dict[str, Any], news_path: Path) -> dict[str, Any]:
     """Pone la nota semanal primero, sin duplicarla. Devuelve la nota que quedó publicada.
 
-    Si ya existe la de la misma semana (mismo título) con el mismo contenido, no se toca: la
-    fecha original se conserva y el archivo no se reescribe (re-aplicar W39 no añade nada).
+    Si ya existe la de la misma semana con el mismo contenido, no se toca: el archivo no se
+    reescribe (re-aplicar W39 no añade nada). Si el contenido cambió, la nota se corrige pero
+    conserva su `id`, su fecha de publicación y, con ellos, los enlaces que ya la apuntan.
     """
     d = json.loads(news_path.read_text(encoding="utf-8"))
     previas: list[dict[str, Any]] = d.get("items", [])
-    igual: dict[str, Any] | None = next(
-        (it for it in previas if it.get("title") == item["title"]), None
-    )
-    clave = ("type", "tag", "featured", "title", "summary", "body", "link")
-    if igual is not None and all(igual.get(k) == item.get(k) for k in clave):
-        if previas and previas[0] is igual:
-            return igual
-        item = igual
-    items = [it for it in previas if it.get("title") != item["title"]]
+    igual: dict[str, Any] | None = next((it for it in previas if _misma_nota(it, item)), None)
+    clave = ("type", "tag", "title", "summary", "body", "link")
+    if igual is not None:
+        if all(igual.get(k) == item.get(k) for k in clave):
+            if previas and previas[0] is igual:
+                return igual
+            item = igual
+        else:
+            item = {**item, **{k: igual[k] for k in ("id", "iso", "date") if k in igual}}
+    items = [it for it in previas if it is not igual]
     d["items"] = [item] + items
     d["_generated"] = item["iso"]
     news_path.write_text(json.dumps(d, ensure_ascii=False, indent=4) + "\n", encoding="utf-8")
@@ -322,7 +335,10 @@ def nota_ancla(it: dict[str, Any]) -> str:
 
     El frontend pone el mismo `id` a cada nota y la portada enlaza a él; los vectores de prueba
     son los mismos en ambos repositorios. Si dos notas comparten iso y título, ver `anclas()`.
+    Desde el 20-dic-2026 la nota guarda su ancla en `id` y ésa manda.
     """
+    if re.fullmatch(r"nota-[a-z0-9-]+", str(it.get("id") or "")):
+        return str(it["id"])
     iso = str(it.get("iso") or "")
     iso = iso if re.fullmatch(r"\d{4}-\d{2}-\d{2}", iso) else "sin-fecha"
     return f"nota-{iso}-{_slug(it.get('title')) or 'sin-titulo'}"
@@ -334,6 +350,9 @@ def anclas(items: list[dict[str, Any]]) -> list[str]:
     out = []
     for it in items:
         a = nota_ancla(it)
+        if re.fullmatch(r"nota-[a-z0-9-]+", str(it.get("id") or "")):
+            out.append(a)
+            continue
         vistos[a] = vistos.get(a, 0) + 1
         out.append(a if vistos[a] == 1 else f"{a}-{vistos[a]}")
     return out
@@ -348,7 +367,7 @@ def indices_portada(items: list[dict[str, Any]]) -> list[int]:
     elegidos: list[int] = []
     hay_datos = False
     for i, it in enumerate(items):
-        es_datos = (it.get("type") or "datos") == "datos"
+        es_datos = es_semanal(it)
         if es_datos and hay_datos:
             continue
         elegidos.append(i)
@@ -375,8 +394,8 @@ def render_news_banner(items: list[dict[str, Any]]) -> str:
     top = [items[i] for i in elegidos]
     ids = [todas[i] for i in elegidos]
     lead = top[0]
-    tipo = lead.get("type") or "datos"
-    sub = SUB_NEUTRAL if tipo == "datos" and not lead.get("summary") else _summary(lead)
+    tipo = lead.get("type") or "semanal"
+    sub = SUB_NEUTRAL if es_semanal(lead) and not lead.get("summary") else _summary(lead)
     partes = [
         f'          <a href="novedades.html#{ids[0]}" class="news-lead">',
         '            <div class="news-lead-meta">',
@@ -389,7 +408,7 @@ def render_news_banner(items: list[dict[str, Any]]) -> str:
         '          <div class="news-mini-list">',
     ]
     for i, it in enumerate(top[1:], start=1):
-        t = it.get("type") or "datos"
+        t = it.get("type") or "semanal"
         partes += [
             f'            <a href="novedades.html#{ids[i]}" class="news-mini">',
             f'              <span class="news-tag news-tag--{_esc(t)}">{_esc(it.get("tag"))}</span>',
@@ -407,32 +426,8 @@ _RE_ARCHIVO = re.compile(
 
 
 def render_archivo_noticias(items: list[dict[str, Any]]) -> str:
-    """Archivo estático de `novedades.html`: una nota por línea, igual que la pinta su JS (`ih`).
-
-    Sin JavaScript la página ya no queda vacía, y cada nota lleva el `id` de `anclas()` al que
-    enlazan la portada y su banner estático. El JS de la página la vuelve a pintar desde
-    `news.json` con el mismo marcado; si el fetch falla, queda esta versión.
-    """
-    ids = anclas(items)
-    filas = []
-    for i, it in enumerate(items):
-        # Un solo titular grande, el más reciente: 27 notas marcadas `featured` competían entre sí.
-        destacada = " arch-item--featured" if i == 0 else ""
-        cuerpo = "".join(f"<p>{p}</p>" for p in (it.get("body") or []))
-        enlace = (it.get("link") or {}).get("href") or "#"
-        rotulo = (it.get("link") or {}).get("text") or "Leer más"
-        nota = (
-            f'<p class="arch-nota">{it.get("nota_historica")}</p>' if it.get("historico") else ""
-        )
-        filas.append(
-            f'<article class="arch-item{destacada}" id="{ids[i]}" tabindex="-1">'
-            f'<div class="arch-meta"><span class="arch-date">{it.get("date", "")}</span>'
-            f'<span class="arch-tag">{it.get("tag", "")}</span></div>'
-            f'<h2 class="arch-title"><a href="{enlace}">{it.get("title", "")}</a></h2>'
-            f'<div class="arch-body">{cuerpo}</div>{nota}'
-            f'<a class="arch-link" href="{enlace}">{rotulo} &rarr;</a></article>'
-        )
-    return "\n" + "\n".join(filas) + "\n"
+    """Archivo estático de `novedades.html`, agrupado (ver `scripts/news_archivo.py`)."""
+    return render_archivo(items, anclas(items))
 
 
 def reescribe_archivo(html: str, items: list[dict[str, Any]]) -> str:
