@@ -153,9 +153,9 @@ def test_reescribe_el_banner_entero_aunque_el_destacado_fuera_otra_nota(destino:
     assert "semana epidemiológica 31 de 2026" in lead
     assert "18 de agosto de 2026" in lead and "news-tag--datos" in lead
     assert "CALASS" not in lead and "news-tag--calass" not in lead
-    # las dos notas anteriores bajan a la lista secundaria, en orden
-    assert minis.index("CALASS 2026") < minis.index("semana epidemiológica 27 de 2026")
-    assert minis.count('class="news-mini"') == 2
+    # el CALASS baja a la lista secundaria; la semana 27 no entra: a lo sumo una nota semanal
+    assert "CALASS 2026" in minis and "semana epidemiológica 27" not in minis
+    assert minis.count('class="news-mini"') == 1
     assert "semana epidemiológica 31" not in minis
 
 
@@ -209,10 +209,26 @@ def test_la_nota_semanal_no_publica_cifras_de_desempeno() -> None:
     from scripts.build_news_weekly import SUB_NEUTRAL, build_item
 
     item = build_item(_data_w39())
-    texto = " ".join(item["body"]) + " " + SUB_NEUTRAL
+    texto = " ".join(item["body"]) + " " + SUB_NEUTRAL + " " + item["summary"]
     assert "semana 39" in texto and "(27 de septiembre al 3 de octubre)" in texto
-    assert "corte en la semana 37" in texto and "432 gráficos" in texto and "38 y 39" in texto
     assert not re.search(r"(?i)smape|mase|precisi|desv|&#37;|%", texto)
+
+
+def test_la_nota_semanal_es_corta_y_sin_estilos() -> None:
+    """Auditoría editorial (Astra 6.3, 20-dic-2026): la nota de W48 llegó a 3,612 palabras.
+    Resumen de hasta 150 caracteres, cuerpo de hasta 90 palabras, sin `style` en el contenido
+    y sin la lista de semanas evaluadas, que crecía cada semana."""
+    import re
+
+    from scripts.build_news_weekly import build_item
+
+    item = build_item({**_data_w39(), "estados": {"PASS": 26, "FAIL": 19, "CONTROL_ONLY": 97}})
+    cuerpo = " ".join(item["body"])
+    assert len(item["summary"]) <= 150
+    assert len(re.sub(r"<[^>]+>", "", cuerpo).split()) <= 90
+    assert "style=" not in cuerpo and "38 y 39" not in cuerpo
+    assert "26 superaron la validación prospectiva, 19 no la superaron y 97 se publican" in cuerpo
+    assert "De los 142 que se suman a los cuatro padecimientos originales" in cuerpo
 
 
 # ── cierre W39: la nota sin Tableau, con entradas explícitas e idempotente ─────────────────────
@@ -351,16 +367,36 @@ def test_obesidad_publicada_entra_en_la_paridad_y_en_la_nota(tmp_path: Path) -> 
     assert "cuatro" not in SUB_NEUTRAL
 
 
-def test_la_nota_distingue_el_carril_semanal_del_release() -> None:
-    """Auditoría C7.7: «cinco padecimientos» no puede ir seguido de un corte y una galería que
-    sólo describen a los cuatro del carril semanal."""
+def test_la_nota_no_enumera_padecimientos_ni_crece_con_el_catalogo() -> None:
+    """Antes cada release añadía «X conserva su pronóstico…» (142 frases en W48). El detalle
+    vive en la galería y en cada ficha: la nota mide lo mismo con uno o con cien releases."""
     from scripts.build_news_weekly import build_item
 
-    body = " ".join(build_item({**_data_w39(), "releases": [OBESIDAD_RELEASE]})["body"])
-    assert "Los pronósticos de Depresión, Parkinson, Alzheimer y Dengue" in body
-    assert "corte en la semana 37" in body and "sus 432 gráficos" in body
-    assert "Obesidad conserva su pronóstico, con datos hasta la semana 26 de 2026" in body
-    assert "suma 111 series a la galería" in body
+    uno = build_item({**_data_w39(), "releases": [OBESIDAD_RELEASE]})
+    cien = build_item({**_data_w39(), "releases": [OBESIDAD_RELEASE] * 100})
+    assert uno["body"] == cien["body"]
+    cuerpo = " ".join(uno["body"])
+    assert "Obesidad" not in cuerpo and "conserva su pronóstico" not in cuerpo
+    assert "Depresión" not in cuerpo
+
+
+def test_un_veredicto_desconocido_detiene_la_nota(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Un estado sin rótulo no se esconde ni se cuenta como otro."""
+    import scripts.build_news_weekly as bnw
+
+    class _Status:
+        verdict = "RARO"
+
+    class _Decl:
+        status = _Status()
+
+    class _D:
+        id = "x"
+
+    monkeypatch.setattr(bnw.registry, "release_published", lambda: [_D()])
+    monkeypatch.setattr(bnw, "load_declared_status", lambda _id: _Decl())
+    with pytest.raises(ValueError, match="RARO"):
+        bnw.estados_publicados()
 
 
 def test_los_releases_se_leen_de_su_manifiesto_y_fallan_cerrados(tmp_path: Path) -> None:

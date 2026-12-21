@@ -45,16 +45,11 @@ PROD_DETAILS = REPO_ROOT / "reports" / "ProdDetails"
 
 # Los publicados salen del registry (C7.7: incluye Obesidad, publicada desde su release). La
 # nota y su semana cubren a TODOS: la paridad de corte no distingue carril legacy de release.
-_NUMERO = {2: "dos", 3: "tres", 4: "cuatro", 5: "cinco", 6: "seis", 7: "siete", 8: "ocho"}
 
 
 def publicados() -> list[str]:
     """Nombres de los padecimientos publicados tal como aparecen en el consolidado."""
     return registry.published_members()
-
-
-def _enumera(nombres: list[str]) -> str:
-    return nombres[0] if len(nombres) == 1 else ", ".join(nombres[:-1]) + " y " + nombres[-1]
 
 
 def releases_publicados(releases_root: Path | None = None) -> list[dict[str, Any]]:
@@ -79,12 +74,6 @@ def releases_publicados(releases_root: Path | None = None) -> list[dict[str, Any
     return out
 
 
-def padecimientos_txt() -> str:
-    """«los cinco padecimientos», con el número que diga el registry."""
-    n = len(publicados())
-    return f"los {_NUMERO.get(n, str(n))} padecimientos"
-
-
 N_ENTIDADES = 32
 MESES = [
     "enero",
@@ -100,7 +89,6 @@ MESES = [
     "noviembre",
     "diciembre",
 ]
-CREAM = "color:var(--cream)"
 
 
 def _fecha_es(d: Any) -> str:
@@ -161,42 +149,91 @@ def compute_data(
         "semanas_evaluadas": evaluadas,
         "graficos": int(graficos),
         "releases": releases_publicados(),
+        "estados": estados_publicados(),
         "procedencia": {str(p): _sha(p) for p in (boletin, seguimiento, catalogo, agregado)},
     }
 
 
-def _semana_txt(etiqueta: str) -> str:
-    return str(int(etiqueta.split("-W")[1]))
+# Nota semanal corta (auditoría editorial de Astra 6.3, 20-dic-2026): dice qué boletín entró, su
+# periodo, a cuántos padecimientos alcanza y el estado de validación contado desde los datos. No
+# enumera padecimientos ni semanas (la nota de W48 llegó a 3,612 palabras con una frase por
+# release) y no lleva estilos en línea: el detalle vive en la galería y en cada ficha.
+ROTULOS_VEREDICTO = (
+    ("PASS", "superaron la validación prospectiva"),
+    ("FAIL", "no la superaron"),
+    ("INCOMPLETE", "siguen en validación"),
+    ("CONTROL_ONLY", "se publican como controles estacionales no validados"),
+)
+
+
+def estados_publicados() -> dict[str, int]:
+    """Veredicto prospectivo declarado de cada publicado desde un release, contado una vez."""
+    conteo: dict[str, int] = {}
+    for d in registry.release_published():
+        v = load_declared_status(d.id).status.verdict
+        conteo[v] = conteo.get(v, 0) + 1
+    desconocidos = set(conteo) - {k for k, _ in ROTULOS_VEREDICTO}
+    if desconocidos:
+        raise ValueError(f"veredictos sin rótulo en la nota: {sorted(desconocidos)}")
+    return conteo
+
+
+_NUMERO = {
+    2: "dos",
+    3: "tres",
+    4: "cuatro",
+    5: "cinco",
+    6: "seis",
+    7: "siete",
+    8: "ocho",
+    9: "nueve",
+}
+
+
+def _periodo(ini: Any, fin: Any) -> str:
+    """«29 de noviembre al 5 de diciembre», o «22 al 28 de noviembre» dentro del mismo mes."""
+    if ini.month == fin.month:
+        return f"{ini.day} al {fin.day} de {MESES[fin.month - 1]}"
+    return f"{ini.day} de {MESES[ini.month - 1]} al {fin.day} de {MESES[fin.month - 1]}"
+
+
+def _cuenta(n: int) -> str:
+    """Con letra hasta nueve, con cifra a partir de diez."""
+    return _NUMERO.get(n, str(n))
+
+
+def _estados_txt(estados: dict[str, int], originales: int) -> str:
+    partes = [f"{estados[k]} {txt}" for k, txt in ROTULOS_VEREDICTO if estados.get(k)]
+    if not partes:
+        return ""
+    total = sum(estados.values())
+    lista = partes[0] if len(partes) == 1 else ", ".join(partes[:-1]) + " y " + partes[-1]
+    return (
+        f"De los {_cuenta(total)} que se suman a los {_cuenta(originales)} "
+        f"padecimientos originales, {lista}."
+    )
 
 
 def build_item(data: dict[str, Any], fecha: datetime | None = None) -> dict[str, Any]:
     year, wk = data["year"], data["week"]
     hoy = fecha or datetime.now()
-    ini, fin = data["inicio"], data["fin"]
-    periodo = f"{ini.day} de {MESES[ini.month - 1]} al {fin.day} de {MESES[fin.month - 1]}"
-    sem = [_semana_txt(e) for e in data["semanas_evaluadas"]]
-    sem_txt = sem[0] if len(sem) == 1 else ", ".join(sem[:-1]) + " y " + sem[-1]
-    corte = _semana_txt(data["corte"])
+    periodo = _periodo(data["inicio"], data["fin"])
+    total = len(publicados())
+    resumen = (
+        f"Boletín SINAVE de la semana {wk} ({periodo}): {_cuenta(total)} padecimientos "
+        f"en las {N_ENTIDADES} entidades."
+    )
     body0 = (
-        f'Se integró el Boletín SINAVE hasta la <strong style="{CREAM}">semana {wk} '
-        f"de {year}</strong> ({periodo}) en {padecimientos_txt()}, con las "
-        f"{N_ENTIDADES} entidades."
+        f"Se integró el Boletín SINAVE hasta la <strong>semana {wk} de {year}</strong> "
+        f"({periodo}) en los {_cuenta(total)} padecimientos publicados, con las {N_ENTIDADES} "
+        f"entidades. Los pronósticos publicados se conservan, sin reentrenar."
     )
-    # Dos carriles: los legacy comparten el corte de la ronda; cada release conserva el suyo.
-    legacy = _enumera([d.display_name for d in registry.legacy_published()])
-    body1 = (
-        f"Los pronósticos de {legacy} son los de los modelos con corte en la semana {corte}; "
-        f"no hubo reentrenamiento. La galería publica sus {data['graficos']} gráficos y la "
-        f"validación muestra el seguimiento de las semanas {sem_txt}: el pronóstico guardado "
-        f"frente a lo observado esa misma semana, sin calificarlo. Son semanas de diagnóstico, "
-        f"no el resultado general del modelo."
-    )
-    for r in data.get("releases", []):
-        ya, wa = r["origen"]
-        body1 += (
-            f" {r['nombre']} conserva su pronóstico, con datos hasta la semana {wa} de {ya} y "
-            f"sin reentrenar, y suma {r['series']} series a la galería."
-        )
+    body = [body0]
+    estados = data.get("estados")
+    if estados:
+        txt = _estados_txt(estados, len(registry.legacy_published()))
+        if txt:
+            body.append(txt)
     return {
         "date": _fecha_es(hoy),
         "iso": hoy.strftime("%Y-%m-%d"),
@@ -204,10 +241,11 @@ def build_item(data: dict[str, Any], fecha: datetime | None = None) -> dict[str,
         "tag": "Datos",
         "featured": False,
         "title": f"Ya contamos con la semana epidemiológica {wk} de {year}",
-        "body": [body0, body1],
+        "summary": resumen,
+        "body": body,
         "link": {
             "href": "Reports/index.html",
-            "text": "Ver observado y pronóstico en la galería",
+            "text": "Ver los pronósticos y su validación en la galería",
             "svg": (
                 '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" '
                 'stroke-width="2.5"><path d="M5 12h14"/><path d="M12 5l7 7-7 7"/></svg>'
@@ -227,7 +265,7 @@ def upsert_news(item: dict[str, Any], news_path: Path) -> dict[str, Any]:
     igual: dict[str, Any] | None = next(
         (it for it in previas if it.get("title") == item["title"]), None
     )
-    clave = ("type", "tag", "featured", "title", "body", "link")
+    clave = ("type", "tag", "featured", "title", "summary", "body", "link")
     if igual is not None and all(igual.get(k) == item.get(k) for k in clave):
         if previas and previas[0] is igual:
             return igual
@@ -301,23 +339,44 @@ def anclas(items: list[dict[str, Any]]) -> list[str]:
     return out
 
 
+def indices_portada(items: list[dict[str, Any]]) -> list[int]:
+    """Las tres notas de la portada: la primera de `news.json` y las siguientes en orden, con a lo
+    sumo UNA nota de datos semanales (la portada mostraba las semanas 48, 47 y 46 seguidas).
+
+    Espejo de `portada()` de `assets/site/nota-ancla.js`: mismo resultado en ambos repositorios.
+    """
+    elegidos: list[int] = []
+    hay_datos = False
+    for i, it in enumerate(items):
+        es_datos = (it.get("type") or "datos") == "datos"
+        if es_datos and hay_datos:
+            continue
+        elegidos.append(i)
+        hay_datos = hay_datos or es_datos
+        if len(elegidos) == 3:
+            break
+    return elegidos
+
+
 def render_news_banner(items: list[dict[str, Any]]) -> str:
-    """HTML interior de `#newsBannerRow`: lead = items[0], minis = items[1:3].
+    """HTML interior de `#newsBannerRow`: las tres notas de `indices_portada` (lead y dos minis).
 
     Cada enlace apunta al ancla de su nota en `novedades.html` (`nota_ancla`). El bloque y su
     marcador no cambian, así que sirve igual a la portada anterior y a la del rediseño.
 
     Es el fallback que se ve cuando falla el fetch de `news.json`, así que replica lo que
-    pinta el JS (`leadHtml`/`miniHtml`) para que estático y dinámico digan lo mismo. Para la
-    nota semanal el subtítulo es neutral y estable (las cifras las inyecta el JS).
+    pinta el JS de `home.js` para que estático y dinámico digan lo mismo. El subtítulo es el
+    `summary` de la nota; una nota semanal antigua sin él lleva el subtítulo neutral.
     """
     if not items:
         raise ValueError("news.json sin items: no hay con qué escribir el fallback estático")
-    top = items[:3]
-    ids = anclas(items)
+    todas = anclas(items)
+    elegidos = indices_portada(items)
+    top = [items[i] for i in elegidos]
+    ids = [todas[i] for i in elegidos]
     lead = top[0]
     tipo = lead.get("type") or "datos"
-    sub = SUB_NEUTRAL if tipo == "datos" else _summary(lead)
+    sub = SUB_NEUTRAL if tipo == "datos" and not lead.get("summary") else _summary(lead)
     partes = [
         f'          <a href="novedades.html#{ids[0]}" class="news-lead">',
         '            <div class="news-lead-meta">',
@@ -357,7 +416,8 @@ def render_archivo_noticias(items: list[dict[str, Any]]) -> str:
     ids = anclas(items)
     filas = []
     for i, it in enumerate(items):
-        destacada = " arch-item--featured" if i == 0 or it.get("featured") else ""
+        # Un solo titular grande, el más reciente: 27 notas marcadas `featured` competían entre sí.
+        destacada = " arch-item--featured" if i == 0 else ""
         cuerpo = "".join(f"<p>{p}</p>" for p in (it.get("body") or []))
         enlace = (it.get("link") or {}).get("href") or "#"
         rotulo = (it.get("link") or {}).get("text") or "Leer más"
