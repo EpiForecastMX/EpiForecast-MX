@@ -17,6 +17,7 @@ no la vuelve a pintar, sólo filtra por categoría y abre el grupo de la nota en
 
 from __future__ import annotations
 
+from datetime import date
 import html as html_mod
 import re
 from typing import Any
@@ -46,11 +47,72 @@ _MESES = [
 ]
 # Un cuerpo de más palabras que esto se muestra con su resumen y se despliega al pedirlo.
 PALABRAS_PLEGABLES = 70
+# Un resumen es una línea de vista previa (portada y archivo), no un segundo cuerpo.
+MAX_RESUMEN = 150
+# Marcado editorial permitido dentro de los párrafos: sólo semántica, nunca estilos ni scripts.
+_ETIQUETAS = {"strong", "em", "a", "code", "br", "abbr", "i", "b"}
+_RE_ETIQUETA = re.compile(r"<\s*/?\s*([a-zA-Z0-9]+)([^>]*)>")
+# Las notas de padecimientos fijan el estado de su día; el vigente vive en cada ficha.
+AVISO_VIGENTE = (
+    "Esta nota describe el estado al publicarse. El resultado vigente de cada pronóstico (y si se "
+    "retiró después) está en su ficha y en la galería."
+)
 
 
 def es_semanal(it: dict[str, Any]) -> bool:
     """`datos` es el tipo anterior a la taxonomía; se acepta para no romper notas viejas."""
     return (it.get("type") or "semanal") in ("semanal", "datos")
+
+
+def tipo_editorial(it: dict[str, Any]) -> str:
+    """Categoría normalizada: `datos` (heredado) es `semanal`; una desconocida detiene todo."""
+    if es_semanal(it):
+        return "semanal"
+    tipo = str(it.get("type"))
+    if tipo not in TIPOS:
+        raise ValueError(f"categorías de noticia sin rótulo: [{tipo!r}]")
+    return tipo
+
+
+def fecha_iso(it: dict[str, Any]) -> date | None:
+    """La fecha de la nota; `None` para la información permanente sin fecha. Una fecha con forma
+    válida pero imposible (mes 13, 31 de febrero) detiene la generación."""
+    iso = str(it.get("iso") or "")
+    if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", iso):
+        return None
+    try:
+        return date.fromisoformat(iso)
+    except ValueError as e:
+        raise ValueError(f"fecha imposible en la nota {it.get('title')!r}: {iso}") from e
+
+
+def fecha_es(d: date) -> str:
+    return f"{d.day} de {_MESES[d.month - 1]} de {d.year}"
+
+
+def valida_items(items: list[dict[str, Any]]) -> None:
+    """Reglas editoriales comprobables antes de escribir HTML (auditoría de Astra, 20-dic-2026)."""
+    for it in items:
+        titulo = it.get("title")
+        tipo_editorial(it)
+        d = fecha_iso(it)
+        if d is not None and it.get("date") and it["date"] != fecha_es(d):
+            raise ValueError(f"{titulo!r}: la fecha visible {it['date']!r} no es la de su iso")
+        resumen = str(it.get("summary") or "")
+        if len(resumen) > MAX_RESUMEN:
+            raise ValueError(
+                f"{titulo!r}: resumen de {len(resumen)} caracteres (máx. {MAX_RESUMEN})"
+            )
+        cuerpo = it.get("body") or []
+        if not resumen and _palabras(cuerpo) > PALABRAS_PLEGABLES:
+            raise ValueError(
+                f"{titulo!r}: cuerpo de más de {PALABRAS_PLEGABLES} palabras sin resumen"
+            )
+        for parrafo in cuerpo:
+            for m in _RE_ETIQUETA.finditer(parrafo):
+                etiqueta, atributos = m.group(1).lower(), m.group(2)
+                if etiqueta not in _ETIQUETAS or re.search(r"\b(style|on\w+)\s*=", atributos):
+                    raise ValueError(f"{titulo!r}: marcado no permitido {m.group(0)!r}")
 
 
 def _esc(x: Any) -> str:
@@ -68,33 +130,42 @@ def _mes(iso: str) -> str:
 
 def _articulo(it: dict[str, Any], ancla: str, modo: str) -> str:
     """modo: `reciente` (completa y grande), `nota` (resumen y despliegue) o `semana` (compacta)."""
-    tipo = it.get("type") or "semanal"
+    tipo = tipo_editorial(it)
     clase = {"reciente": " arch-item--featured", "semana": " arch-item--semana"}.get(modo, "")
-    iso = str(it.get("iso") or "")
+    d = fecha_iso(it)
     fecha = (
-        f'<time class="arch-date" datetime="{_esc(iso)}">{_esc(it.get("date"))}</time>'
-        if re.fullmatch(r"\d{4}-\d{2}-\d{2}", iso)
-        else f'<span class="arch-date">{_esc(it.get("date"))}</span>'
+        f'<time class="arch-date" datetime="{d.isoformat()}">{fecha_es(d)}</time>'
+        if d is not None
+        else ""
     )
+    titulo = _esc(it.get("title"))
+    oculto = f'<span class="sr-only"> «{titulo}»</span>'
     cuerpo = it.get("body") or []
     parrafos = "".join(f"<p>{p}</p>" for p in cuerpo)
     resumen = it.get("summary")
     if modo == "semana":
         texto = (
             f'<p class="arch-resumen">{_esc(resumen)}</p>'
-            if resumen
-            else (f'<div class="arch-body">{parrafos}</div>')
+            f'<details class="arch-mas"><summary>Ver el detalle{oculto}</summary>'
+            f'<div class="arch-body">{parrafos}</div></details>'
+            if resumen and cuerpo
+            else f'<div class="arch-body">{parrafos}</div>'
         )
     elif modo == "nota" and resumen and _palabras(cuerpo) > PALABRAS_PLEGABLES:
         texto = (
             f'<p class="arch-resumen">{_esc(resumen)}</p>'
-            '<details class="arch-mas"><summary>Leer la nota completa</summary>'
+            f'<details class="arch-mas"><summary>Leer la nota completa{oculto}</summary>'
             f'<div class="arch-body">{parrafos}</div></details>'
         )
     else:
         texto = f'<div class="arch-body">{parrafos}</div>'
     nota = (
         f'<p class="arch-nota">{_esc(it.get("nota_historica"))}</p>' if it.get("historico") else ""
+    )
+    vigente = (
+        f'<p class="arch-vigente">{AVISO_VIGENTE}</p>'
+        if tipo in ("cobertura", "correccion")
+        else ""
     )
     link = it.get("link") or {}
     enlace = (
@@ -103,11 +174,14 @@ def _articulo(it: dict[str, Any], ancla: str, modo: str) -> str:
         if link.get("href")
         else ""
     )
+    meta = f'<div class="arch-meta">{fecha}<span class="arch-tag arch-tag--{tipo}">{TIPOS[tipo]}</span></div>'
+    # Anclas antiguas de una nota cuyo título cambió: también llegan sin JavaScript.
+    alias = "".join(
+        f'<span class="arch-alias" id="{_esc(a)}"></span>' for a in it.get("alias") or []
+    )
     return (
-        f'<article class="arch-item{clase}" id="{ancla}" tabindex="-1" data-tipo="{_esc(tipo)}">'
-        f'<div class="arch-meta">{fecha}<span class="arch-tag arch-tag--{_esc(tipo)}">'
-        f"{_esc(it.get('tag'))}</span></div>"
-        f'<h3 class="arch-title">{_esc(it.get("title"))}</h3>{texto}{nota}{enlace}</article>'
+        f'{alias}<article class="arch-item{clase}" id="{ancla}" tabindex="-1" data-tipo="{tipo}">'
+        f'{meta}<h3 class="arch-title">{titulo}</h3>{texto}{nota}{vigente}{enlace}</article>'
     )
 
 
@@ -115,7 +189,7 @@ def _filtros(items: list[dict[str, Any]]) -> str:
     """Botones de categoría; ocultos sin JavaScript (no harían nada)."""
     cuenta: dict[str, int] = {}
     for it in items:
-        t = "semanal" if es_semanal(it) else str(it.get("type"))
+        t = tipo_editorial(it)
         cuenta[t] = cuenta.get(t, 0) + 1
     botones = [
         '<button type="button" class="arch-filtro" data-tipo="todas" aria-pressed="true">'
@@ -147,11 +221,7 @@ def render_archivo(items: list[dict[str, Any]], ids: list[str]) -> str:
     """HTML interior del bloque `noticias:archivo`; `ids` son las anclas de `anclas(items)`."""
     if len(ids) != len(items):
         raise ValueError("una ancla por nota")
-    tipos_desconocidos = {
-        str(it.get("type")) for it in items if not es_semanal(it) and it.get("type") not in TIPOS
-    }
-    if tipos_desconocidos:
-        raise ValueError(f"categorías de noticia sin rótulo: {sorted(tipos_desconocidos)}")
+    valida_items(items)
     semanales = [i for i, it in enumerate(items) if es_semanal(it)]
     plegadas = [i for i in semanales[1:] if i != 0]
     bloques = [_filtros(items)]
@@ -163,8 +233,8 @@ def render_archivo(items: list[dict[str, Any]], ids: list[str]) -> str:
         filas = "\n".join(_articulo(items[i], ids[i], "semana") for i in plegadas)
         bloques.append(
             '<details class="arch-semanas" id="semanales-anteriores">'
-            '<summary class="arch-semanas-resumen"><span class="arch-semanas-titulo">'
-            "Boletines semanales anteriores</span>"
+            '<summary class="arch-semanas-resumen"><h2 class="arch-semanas-titulo" '
+            'id="arch-h-semanas">Boletines semanales anteriores</h2>'
             f'<span class="arch-semanas-n">{len(plegadas)} notas</span></summary>\n'
             f"{filas}\n</details>"
         )
@@ -173,10 +243,10 @@ def render_archivo(items: list[dict[str, Any]], ids: list[str]) -> str:
     for i, it in enumerate(items):
         if i == 0 or i in plegadas:
             continue
-        iso = str(it.get("iso") or "")
+        d = fecha_iso(it)
         art = _articulo(it, ids[i], "nota")
-        if re.fullmatch(r"\d{4}-\d{2}-\d{2}", iso):
-            meses.setdefault(iso[:7], []).append(art)
+        if d is not None:
+            meses.setdefault(d.isoformat()[:7], []).append(art)
         else:
             sin_fecha.append(art)
     for clave in sorted(meses, reverse=True):

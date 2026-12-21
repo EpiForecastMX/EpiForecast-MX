@@ -36,6 +36,7 @@ import pandas as pd
 from scripts.news_archivo import TIPOS, es_semanal, render_archivo
 
 from epiforecast import registry
+from epiforecast.data.epi_geo_exposure import load_geo_catalog
 from epiforecast.publication.status import load_declared_status
 from epiforecast.runner.release_store import default_releases_root, release_path
 from epiforecast.utils.semana_epi import fin_semana_boletin, inicio_semana_boletin
@@ -101,11 +102,22 @@ def _sha(p: Path) -> str:
 
 
 def semana_vigente(boletin: Path) -> tuple[int, int]:
-    """La última semana del boletín con las 32 entidades, común a todos los publicados."""
+    """La última semana del boletín con las 32 entidades, común a todos los publicados.
+
+    Cuenta las entidades por clave del catálogo geográfico, no por nombre distinto: un nombre
+    desconocido detiene la nota y una semana sólo vale si trae exactamente las 32 claves.
+    """
     df = pd.read_csv(boletin, usecols=["Anio", "Semana", "Entidad", "Padecimiento"])
-    df["Entidad"] = df["Entidad"].replace({"Distrito Federal": "Ciudad de México"})
-    n = df.groupby(["Padecimiento", "Anio", "Semana"])["Entidad"].nunique().reset_index()
-    completas = n[n["Entidad"] >= N_ENTIDADES]
+    catalogo = load_geo_catalog()
+    claves = {n: catalogo.resolve(n) for n in df["Entidad"].dropna().unique()}
+    df["cve"] = df["Entidad"].map(claves)
+    esperadas = set(catalogo.cve_ents())
+    n = (
+        df.groupby(["Padecimiento", "Anio", "Semana"])["cve"]
+        .agg(lambda c: set(c) == esperadas)
+        .reset_index(name="completa")
+    )
+    completas = n[n["completa"]]
     ultimas = {}
     for pad in publicados():
         g = completas[completas["Padecimiento"] == pad]
@@ -160,10 +172,25 @@ def compute_data(
 # enumera padecimientos ni semanas (la nota de W48 llegó a 3,612 palabras con una frase por
 # release) y no lleva estilos en línea: el detalle vive en la galería y en cada ficha.
 ROTULOS_VEREDICTO = (
-    ("PASS", "superaron la validación prospectiva"),
-    ("FAIL", "no la superaron"),
-    ("INCOMPLETE", "siguen en validación"),
-    ("CONTROL_ONLY", "se publican como controles estacionales no validados"),
+    (
+        "PASS",
+        ("cuenta con un modelo que superó", "cuentan con modelos que superaron"),
+        "la validación prospectiva",
+    ),
+    (
+        "FAIL",
+        ("cuenta con un modelo que no superó", "cuentan con modelos que no superaron"),
+        "la validación prospectiva",
+    ),
+    ("INCOMPLETE", ("sigue", "siguen"), "en validación prospectiva"),
+    (
+        "CONTROL_ONLY",
+        (
+            "se presenta mediante un control estacional no validado",
+            "se presentan mediante controles estacionales no validados",
+        ),
+        "",
+    ),
 )
 
 
@@ -173,13 +200,14 @@ def estados_publicados() -> dict[str, int]:
     for d in registry.release_published():
         v = load_declared_status(d.id).status.verdict
         conteo[v] = conteo.get(v, 0) + 1
-    desconocidos = set(conteo) - {k for k, _ in ROTULOS_VEREDICTO}
+    desconocidos = set(conteo) - {r[0] for r in ROTULOS_VEREDICTO}
     if desconocidos:
         raise ValueError(f"veredictos sin rótulo en la nota: {sorted(desconocidos)}")
     return conteo
 
 
 _NUMERO = {
+    1: "uno",
     2: "dos",
     3: "tres",
     4: "cuatro",
@@ -204,15 +232,24 @@ def _cuenta(n: int) -> str:
 
 
 def _estados_txt(estados: dict[str, int], originales: int) -> str:
-    partes = [f"{estados[k]} {txt}" for k, txt in ROTULOS_VEREDICTO if estados.get(k)]
+    """«Además de los cuatro padecimientos originales, 26 cuentan con modelos que superaron…»."""
+    partes = []
+    for k, (uno, varios), objeto in ROTULOS_VEREDICTO:
+        n = estados.get(k, 0)
+        if not n:
+            continue
+        if k == "FAIL" and estados.get("PASS"):
+            # Ya se nombró la validación prospectiva: «19 con modelos que no la superaron».
+            frase = (
+                "con un modelo que no la superó" if n == 1 else "con modelos que no la superaron"
+            )
+            partes.append(f"{_cuenta(n)} {frase}")
+            continue
+        partes.append(f"{_cuenta(n)} {uno if n == 1 else varios} {objeto}".strip())
     if not partes:
         return ""
-    total = sum(estados.values())
     lista = partes[0] if len(partes) == 1 else ", ".join(partes[:-1]) + " y " + partes[-1]
-    return (
-        f"De los {_cuenta(total)} que se suman a los {_cuenta(originales)} "
-        f"padecimientos originales, {lista}."
-    )
+    return f"Además de los {_cuenta(originales)} padecimientos originales, {lista}."
 
 
 def build_item(data: dict[str, Any], fecha: datetime | None = None) -> dict[str, Any]:
@@ -221,13 +258,15 @@ def build_item(data: dict[str, Any], fecha: datetime | None = None) -> dict[str,
     periodo = _periodo(data["inicio"], data["fin"])
     total = len(publicados())
     resumen = (
-        f"Boletín SINAVE de la semana {wk} ({periodo}): {_cuenta(total)} padecimientos "
-        f"en las {N_ENTIDADES} entidades."
+        f"Boletín de la semana {wk} (del {periodo}), integrado en los {_cuenta(total)} "
+        f"padecimientos publicados y las {N_ENTIDADES} entidades."
     )
     body0 = (
-        f"Se integró el Boletín SINAVE hasta la <strong>semana {wk} de {year}</strong> "
-        f"({periodo}) en los {_cuenta(total)} padecimientos publicados, con las {N_ENTIDADES} "
-        f"entidades. Los pronósticos publicados se conservan, sin reentrenar."
+        f"Se incorporaron los datos del Boletín Epidemiológico del SINAVE de la "
+        f"<strong>semana {wk} de {year}</strong> (del {periodo}) en los {_cuenta(total)} "
+        f"padecimientos publicados, con las {N_ENTIDADES} entidades. La última semana con casos "
+        "notificados puede variar según el padecimiento. Los pronósticos publicados se conservan "
+        "sin volver a entrenar los modelos."
     )
     body = [body0]
     estados = data.get("estados")
@@ -242,12 +281,12 @@ def build_item(data: dict[str, Any], fecha: datetime | None = None) -> dict[str,
         "tag": TIPOS["semanal"],
         "year": year,
         "week": wk,
-        "title": f"Se integró la semana epidemiológica {wk} de {year}",
+        "title": f"EpiForecast incorpora el boletín de la semana {wk} de {year}",
         "summary": resumen,
         "body": body,
         "link": {
             "href": "Reports/index.html",
-            "text": "Ver los pronósticos y su validación en la galería",
+            "text": "Consultar los pronósticos y su estado de validación",
             "svg": (
                 '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" '
                 'stroke-width="2.5"><path d="M5 12h14"/><path d="M12 5l7 7-7 7"/></svg>'
@@ -265,27 +304,42 @@ def _misma_nota(a: dict[str, Any], b: dict[str, Any]) -> bool:
     return a.get("title") == b.get("title")
 
 
-def upsert_news(item: dict[str, Any], news_path: Path) -> dict[str, Any]:
-    """Pone la nota semanal primero, sin duplicarla. Devuelve la nota que quedó publicada.
+# Lo que una corrección nunca cambia: identidad, fecha de publicación y advertencias históricas.
+_PROTEGIDOS = ("id", "iso", "date", "historico", "nota_historica")
 
-    Si ya existe la de la misma semana con el mismo contenido, no se toca: el archivo no se
-    reescribe (re-aplicar W39 no añade nada). Si el contenido cambió, la nota se corrige pero
-    conserva su `id`, su fecha de publicación y, con ellos, los enlaces que ya la apuntan.
+
+def upsert_news(item: dict[str, Any], news_path: Path) -> dict[str, Any]:
+    """Escribe la nota semanal sin duplicarla y devuelve la que quedó publicada.
+
+    - Semana nueva: entra en su lugar por fecha (la más reciente arriba).
+    - Semana ya publicada con el mismo contenido: no se toca nada (re-aplicar W39 no añade nada).
+    - Semana ya publicada con contenido distinto: se corrige EN SU POSICIÓN, conservando `id`,
+      fecha de publicación y advertencias. Re-aplicar la semana 47 con la 48 vigente ya no la
+      sube a la portada (auditoría de Astra, 20-dic-2026).
     """
     d = json.loads(news_path.read_text(encoding="utf-8"))
     previas: list[dict[str, Any]] = d.get("items", [])
-    igual: dict[str, Any] | None = next((it for it in previas if _misma_nota(it, item)), None)
-    clave = ("type", "tag", "title", "summary", "body", "link")
-    if igual is not None:
-        if all(igual.get(k) == item.get(k) for k in clave):
-            if previas and previas[0] is igual:
-                return igual
-            item = igual
-        else:
-            item = {**item, **{k: igual[k] for k in ("id", "iso", "date") if k in igual}}
-    items = [it for it in previas if it is not igual]
-    d["items"] = [item] + items
-    d["_generated"] = item["iso"]
+    iguales = [i for i, it in enumerate(previas) if _misma_nota(it, item)]
+    if len(iguales) > 1:
+        raise ValueError(
+            f"news.json trae {len(iguales)} notas de la misma semana: {item['title']}"
+        )
+    if iguales:
+        i = iguales[0]
+        anterior = previas[i]
+        corregida = {**anterior, **item, **{k: anterior[k] for k in _PROTEGIDOS if k in anterior}}
+        if corregida == anterior:
+            return anterior
+        previas[i] = corregida
+        item = corregida
+    else:
+        pos = next(
+            (j for j, it in enumerate(previas) if str(it.get("iso") or "") < item["iso"]),
+            len(previas),
+        )
+        previas.insert(pos, item)
+        d["_generated"] = item["iso"]
+    d["items"] = previas
     news_path.write_text(json.dumps(d, ensure_ascii=False, indent=4) + "\n", encoding="utf-8")
     return item
 
@@ -330,6 +384,9 @@ def _slug(texto: Any) -> str:
     return t[:48].rstrip("-")
 
 
+_ID_VALIDO = re.compile(r"nota-[a-z0-9-]+")
+
+
 def nota_ancla(it: dict[str, Any]) -> str:
     """Ancla estable de una nota en `novedades.html` (`nota-<iso>-<título>`).
 
@@ -337,7 +394,7 @@ def nota_ancla(it: dict[str, Any]) -> str:
     son los mismos en ambos repositorios. Si dos notas comparten iso y título, ver `anclas()`.
     Desde el 20-dic-2026 la nota guarda su ancla en `id` y ésa manda.
     """
-    if re.fullmatch(r"nota-[a-z0-9-]+", str(it.get("id") or "")):
+    if _ID_VALIDO.fullmatch(str(it.get("id") or "")):
         return str(it["id"])
     iso = str(it.get("iso") or "")
     iso = iso if re.fullmatch(r"\d{4}-\d{2}-\d{2}", iso) else "sin-fecha"
@@ -345,36 +402,65 @@ def nota_ancla(it: dict[str, Any]) -> str:
 
 
 def anclas(items: list[dict[str, Any]]) -> list[str]:
-    """Anclas de toda la lista en orden; la repetición n-ésima lleva el sufijo `-n`."""
+    """Anclas de toda la lista en orden; la repetición n-ésima de un ancla calculada lleva `-n`.
+
+    Un `id` fijo nunca se renumera (ya está enlazado): si se repite, o si un ancla calculada
+    coincide con él, la generación se detiene en lugar de publicar dos notas con el mismo `id`.
+    """
+    fijos = [str(it["id"]) for it in items if _ID_VALIDO.fullmatch(str(it.get("id") or ""))]
+    repetidos = sorted({a for a in fijos if fijos.count(a) > 1})
+    if repetidos:
+        raise ValueError(f"id fijo repetido en news.json: {repetidos}")
     vistos: dict[str, int] = {}
     out = []
     for it in items:
         a = nota_ancla(it)
-        if re.fullmatch(r"nota-[a-z0-9-]+", str(it.get("id") or "")):
+        if _ID_VALIDO.fullmatch(str(it.get("id") or "")):
             out.append(a)
             continue
         vistos[a] = vistos.get(a, 0) + 1
-        out.append(a if vistos[a] == 1 else f"{a}-{vistos[a]}")
+        a = a if vistos[a] == 1 else f"{a}-{vistos[a]}"
+        if a in fijos:
+            raise ValueError(f"el ancla calculada {a} choca con un id fijo")
+        out.append(a)
     return out
 
 
 def indices_portada(items: list[dict[str, Any]]) -> list[int]:
-    """Las tres notas de la portada: la primera de `news.json` y las siguientes en orden, con a lo
-    sumo UNA nota de datos semanales (la portada mostraba las semanas 48, 47 y 46 seguidas).
+    """Las tres notas de la portada, en el orden de `news.json`.
 
-    Espejo de `portada()` de `assets/site/nota-ancla.js`: mismo resultado en ambos repositorios.
+    1. La nota semanal vigente (la primera semanal) tiene su lugar reservado.
+    2. Las demás, de la más reciente a la más antigua, prefiriendo una categoría que todavía no
+       esté en la portada; si no alcanza, se completa en orden.
+    Las notas sin fecha (información permanente) nunca entran. Espejo de `portada()` de
+    `assets/site/nota-ancla.js`: mismo resultado en ambos repositorios.
     """
-    elegidos: list[int] = []
-    hay_datos = False
-    for i, it in enumerate(items):
-        es_datos = es_semanal(it)
-        if es_datos and hay_datos:
-            continue
-        elegidos.append(i)
-        hay_datos = hay_datos or es_datos
+    fechadas = [
+        i
+        for i, it in enumerate(items)
+        if re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(it.get("iso") or ""))
+    ]
+    semanal = next((i for i in fechadas if es_semanal(items[i])), None)
+    elegidos: list[int] = [] if semanal is None else [semanal]
+    otras = [i for i in fechadas if not es_semanal(items[i])]
+    tipos: set[Any] = set()
+    for i in otras:
         if len(elegidos) == 3:
             break
-    return elegidos
+        if items[i].get("type") not in tipos:
+            elegidos.append(i)
+            tipos.add(items[i].get("type"))
+    for i in otras:
+        if len(elegidos) == 3:
+            break
+        if i not in elegidos:
+            elegidos.append(i)
+    return sorted(elegidos)
+
+
+def _fecha_banner(it: dict[str, Any], clase: str) -> str:
+    iso = str(it.get("iso") or "")
+    return f'<time class="{clase}" datetime="{_esc(iso)}">{_esc(it.get("date"))}</time>'
 
 
 def render_news_banner(items: list[dict[str, Any]]) -> str:
@@ -399,7 +485,7 @@ def render_news_banner(items: list[dict[str, Any]]) -> str:
     partes = [
         f'          <a href="novedades.html#{ids[0]}" class="news-lead">',
         '            <div class="news-lead-meta">',
-        f'              <span class="news-date">{_esc(lead.get("date"))}</span>',
+        f"              {_fecha_banner(lead, 'news-date')}",
         f'              <span class="news-tag news-tag--{_esc(tipo)}">{_esc(lead.get("tag"))}</span>',
         "            </div>",
         f'            <div class="news-lead-title">{_esc(lead.get("title"))}</div>',
@@ -413,7 +499,7 @@ def render_news_banner(items: list[dict[str, Any]]) -> str:
             f'            <a href="novedades.html#{ids[i]}" class="news-mini">',
             f'              <span class="news-tag news-tag--{_esc(t)}">{_esc(it.get("tag"))}</span>',
             f'              <span class="news-mini-title">{_esc(it.get("title"))}</span>',
-            f'              <span class="news-mini-date">{_esc(it.get("date"))}</span>',
+            f"              {_fecha_banner(it, 'news-mini-date')}",
             "            </a>",
         ]
     partes.append("          </div>")
@@ -470,7 +556,7 @@ def reescribe_estaticos(dashboard: Path) -> list[str]:
 
 
 def _items_para_el_banner(dashboard: Path, item: dict[str, Any]) -> list[dict[str, Any]]:
-    """Los items de `news.json` del destino, exigiendo que la nota semanal vaya primero."""
+    """Los items de `news.json` del destino, exigiendo que traigan la nota semanal escrita."""
     news_path = dashboard / "news.json"
     if not news_path.is_file():
         raise FileNotFoundError(
@@ -479,10 +565,12 @@ def _items_para_el_banner(dashboard: Path, item: dict[str, Any]) -> list[dict[st
     items: list[dict[str, Any]] = json.loads(news_path.read_text(encoding="utf-8")).get(
         "items", []
     )
-    if not items or items[0].get("title") != item["title"]:
-        raise ValueError(
-            "news.json no tiene la nota semanal como primer item; corre upsert_news antes"
-        )
+    clave = (item.get("year"), item.get("week"))
+    if not any(
+        it.get("type") in ("semanal", "datos") and (it.get("year"), it.get("week")) == clave
+        for it in items
+    ):
+        raise ValueError("news.json no tiene la nota semanal; corre upsert_news antes")
     return items
 
 
@@ -502,6 +590,13 @@ def bump_static_html(data: dict[str, Any], item: dict[str, Any], dashboard: Path
     subtítulo de W33 y la lista secundaria sin actualizar (2-sep-2026).
     """
     wk, year = data["week"], data["year"]
+    if not any((dashboard / n).exists() for n in ("index.html", "novedades.html")):
+        return
+    items = _items_para_el_banner(dashboard, item)
+    vigente = max(
+        ((int(it["year"]), int(it["week"])) for it in items if es_semanal(it) and it.get("week")),
+        default=(year, wk),
+    )
     for name in ("index.html", "novedades.html"):
         p = dashboard / name
         if not p.exists():
@@ -509,13 +604,17 @@ def bump_static_html(data: dict[str, Any], item: dict[str, Any], dashboard: Path
         html = p.read_text(encoding="utf-8")
         # Cabecera «Boletín N · AAAA» (mesa del 1-dic-2026); acepta la forma anterior
         # «Edición de la semana N, AAAA» para que un sitio sin migrar también se actualice.
-        html = re.sub(
-            r"(?:Edición de la semana \d+, |Boletín \d+ · )\d{4}", f"Boletín {wk} · {year}", html
-        )
+        # Sólo la semana vigente cambia la cabecera: corregir una semana vieja no la retrocede.
+        if (year, wk) >= vigente:
+            html = re.sub(
+                r"(?:Edición de la semana \d+, |Boletín \d+ · )\d{4}",
+                f"Boletín {wk} · {year}",
+                html,
+            )
         if name == "novedades.html":
-            html = reescribe_archivo(html, _items_para_el_banner(dashboard, item))
+            html = reescribe_archivo(html, items)
         if name == "index.html":
-            bloque = render_news_banner(_items_para_el_banner(dashboard, item))
+            bloque = render_news_banner(items)
             encontrados = list(_RE_BANNER.finditer(html))
             n = len(encontrados)
             if n == 1:
@@ -570,6 +669,7 @@ def main(argv: list[str] | None = None) -> int:
                     "semanas_evaluadas": data["semanas_evaluadas"],
                     "graficos": data["graficos"],
                     "procedencia": data["procedencia"],
+                    "estados": data.get("estados"),
                     "nota": item["title"],
                     "fecha_nota": item["iso"],
                     "lee_tableau": False,
