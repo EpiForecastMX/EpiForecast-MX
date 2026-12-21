@@ -42,8 +42,8 @@ PORTADA = """<html><body>
 CALASS = {
     "date": "27 de agosto de 2026",
     "iso": "2026-08-27",
-    "type": "calass",
-    "tag": "Internacional",
+    "type": "congreso",
+    "tag": "Congresos y premios",
     "featured": True,
     "title": "EpiForecast-MX se presentó en el CALASS 2026, en Montréal",
     "body": ["<p>La <strong>Comunicación 75</strong> ante la ALASS, en Montréal.</p>"],
@@ -162,7 +162,7 @@ def test_reescribe_el_banner_entero_aunque_el_destacado_fuera_otra_nota(destino:
 def test_el_lead_no_semanal_lleva_el_resumen_del_cuerpo(tmp_path: Path) -> None:
     """Cuando el destacado no es la nota semanal, el subtítulo replica `summary()` del JS."""
     html = render_news_banner([CALASS, W27])
-    assert "news-tag--calass" in html and "Comunicación 75 ante la ALASS" in html
+    assert "news-tag--congreso" in html and "Comunicación 75 ante la ALASS" in html
     assert "<strong>" not in html
 
 
@@ -339,7 +339,7 @@ def test_reaplicar_la_semana_no_anade_ni_reescribe_y_no_lee_tableau(
     ) == primero
     items = json.loads(primero[0])["items"]
     assert [it["title"] for it in items].count(
-        "Ya contamos con la semana epidemiológica 39 de 2026"
+        "Se integró la semana epidemiológica 39 de 2026"
     ) == 1
     assert items[0]["iso"] == "2026-10-14" and len(items) == 3
     assert "Boletín 39 · 2026" in primero[1].decode()
@@ -547,17 +547,68 @@ def test_el_archivo_estatico_lleva_cada_nota_con_su_ancla_en_orden() -> None:
 
     items = [CALASS, W27, dict(W27)]  # la repetida lleva sufijo -2, como en el frontend
     html = render_archivo_noticias(items)
-    ids = re.findall(r'<article class="arch-item[^"]*" id="([^"]+)" tabindex="-1">', html)
-    assert ids == anclas(items)
-    assert ids[2] == ids[1] + "-2"
-    # Mismo marcado que `ih` de novedades.html: la primera siempre destacada.
-    assert html.count("arch-item--featured") >= 1
-    assert html.lstrip().startswith('<article class="arch-item arch-item--featured"')
+    ids = re.findall(r'<article class="arch-item[^"]*" id="([^"]+)" tabindex="-1"', html)
+    assert sorted(ids) == sorted(anclas(items))
+    assert anclas(items)[2] == anclas(items)[1] + "-2"
+    # Un solo titular grande: la primera nota, en «Lo más reciente».
+    assert html.count("arch-item--featured") == 1
+    assert '<article class="arch-item arch-item--featured" id="' + anclas(items)[0] in html
     for it in items:
-        assert (
-            f'<h2 class="arch-title"><a href="{(it.get("link") or {}).get("href") or "#"}">{it["title"]}</a></h2>'
-            in html
-        )
+        assert f'<h3 class="arch-title">{it["title"]}</h3>' in html
+
+
+def test_el_archivo_agrupa_semanales_y_meses(tmp_path: Path) -> None:
+    """Auditoría de Astra: la última semanal a la vista, las anteriores plegadas, el resto por
+    mes del más reciente al más antiguo y las notas sin fecha al final."""
+    from scripts.build_news_weekly import render_archivo_noticias
+
+    w31 = {
+        **W27,
+        "iso": "2026-08-18",
+        "date": "18 de agosto de 2026",
+        "title": "Se integró la semana epidemiológica 31 de 2026",
+        "type": "semanal",
+    }
+    sin_fecha = {"type": "plataforma", "tag": "Plataforma", "title": "Cómo llegan", "body": ["x"]}
+    html = render_archivo_noticias([w31, CALASS, W27, sin_fecha])
+    reciente = html.index('id="arch-h-reciente"')
+    plegadas = html.index('<details class="arch-semanas"')
+    agosto = html.index('id="arch-h-2026-08"')
+    sobre = html.index('id="arch-h-sobre"')
+    assert reciente < plegadas < agosto < sobre
+    assert html.index("semana epidemiológica 27") > plegadas  # la semanal vieja, plegada
+    assert html.index("CALASS 2026") > agosto
+    assert '<time class="arch-date" datetime="2026-08-18">' in html
+    assert "style=" not in html
+
+
+def test_categoria_desconocida_detiene_el_archivo() -> None:
+    from scripts.build_news_weekly import render_archivo_noticias
+
+    with pytest.raises(ValueError, match="sin rótulo"):
+        render_archivo_noticias([{**CALASS, "type": "calass"}])
+
+
+def test_el_id_fijo_manda_y_corregir_el_titulo_no_rompe_el_enlace(tmp_path: Path) -> None:
+    import json
+
+    from scripts.build_news_weekly import anclas, build_item, nota_ancla, upsert_news
+
+    fija = {**CALASS, "id": "nota-2026-08-27-ancla-antigua", "title": "Otro título"}
+    assert nota_ancla(fija) == "nota-2026-08-27-ancla-antigua"
+    assert anclas([fija, fija]) == ["nota-2026-08-27-ancla-antigua"] * 2  # el id no se sufija
+    news = tmp_path / "news.json"
+    vieja = {
+        **build_item(_data_w39()),
+        "id": "nota-2026-10-14-ya-contamos-39",
+        "iso": "2026-10-14",
+    }
+    news.write_text(json.dumps({"items": [vieja, CALASS]}), encoding="utf-8")
+    nueva = build_item({**_data_w39(), "estados": {"PASS": 1}})
+    puesta = upsert_news(nueva, news)
+    assert puesta["id"] == "nota-2026-10-14-ya-contamos-39" and puesta["iso"] == "2026-10-14"
+    items = json.loads(news.read_text(encoding="utf-8"))["items"]
+    assert [it.get("week") for it in items].count(39) == 1 and len(items) == 2
 
 
 def test_bump_escribe_el_archivo_y_es_idempotente(tmp_path: Path) -> None:
