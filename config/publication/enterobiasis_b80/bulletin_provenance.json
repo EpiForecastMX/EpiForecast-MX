@@ -99,6 +99,26 @@
         "modified_utc": "2026-12-14T16:52:10+00:00"
       },
       "sha256": "29be83f6f498a4749fb6624e7b83214e7cea42972d459f6a570ce03aa52dbc10"
+    },
+    {
+      "after_emission": {
+        "captured": true,
+        "created": true,
+        "first_available": true
+      },
+      "bytes": 2101645,
+      "captured_utc": "2026-12-21T22:43:02.803024+00:00",
+      "first_available_evidence": "Primera captura verificable propia: scraper del CI (data/registry.json 2026-49, first_seen_at 2026-12-21T22:08:41.376205Z, commit 713a7541); PDF49 sha256 07b2123ef2f2531c0ea27c1af3169694649da365dae421fd4be14128934c40bd; evidencia /Users/haowei/Documents/Integrador/planes/boletin_2026_sem49_2026-12-21/fuente/DISPONIBILIDAD.json; CreationDate (21-dic 17:45Z) y Last-Modified (21-dic 21:06Z) no equivalen a disponibilidad",
+      "first_available_utc": "2026-12-21T22:08:41+00:00",
+      "name": "2026_sem49.pdf",
+      "pdf_metadata": {
+        "created_raw": "D:20261221114543-06'00'",
+        "created_utc": "2026-12-21T17:45:43+00:00",
+        "error": null,
+        "modified_raw": "D:20261221114543-06'00'",
+        "modified_utc": "2026-12-21T17:45:43+00:00"
+      },
+      "sha256": "07b2123ef2f2531c0ea27c1af3169694649da365dae421fd4be14128934c40bd"
     }
   ],
   "disease_id": "enterobiasis_b80",

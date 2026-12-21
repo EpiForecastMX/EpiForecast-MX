@@ -1,0 +1,6 @@
+outs:
+- md5: f34a228678093213bfd6aeffa81503f4.dir
+  size: 11333851
+  nfiles: 20
+  hash: md5
+  path: cancer_estomago_c16_3b9eff2a3d28
