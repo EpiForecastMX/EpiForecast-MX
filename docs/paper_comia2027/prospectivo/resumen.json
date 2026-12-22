@@ -1,5 +1,5 @@
 {
- "corte_boletin": "2026-W48",
+ "corte_boletin": "2026-W49",
  "veredictos": {
   "CONTROL_ONLY": 97,
   "PASS": 26,
@@ -59,7 +59,7 @@
  "fail_mejor_que_control_en_bases": 13,
  "semanas_de_las_sombras": [
   2,
-  4
+  5
  ],
  "padecimientos_en_sombra": 148
 }
