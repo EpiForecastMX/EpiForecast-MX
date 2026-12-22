@@ -1,0 +1,6 @@
+outs:
+- md5: 8f5d321d469fd409c749ac9293cf0fc2.dir
+  size: 11864388
+  nfiles: 20
+  hash: md5
+  path: cancer_huesos_c40_dfe06b91ef26

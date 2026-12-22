@@ -41,7 +41,17 @@ Dashboard (sección `#registro`, pie, portada y EpiBot); el fixture del shell se
 
 # CLAUDE.md: Guia de Desarrollo EpiForecast-MX
 
-## Paso semanal vigente: boletín 48, los 142 con veredicto final — 16-dic-2026
+## Paso semanal vigente: boletín 49 — 21-dic-2026
+
+Prevalece sobre la sección del boletín 48. El boletín 49 (`2026_sem49.pdf`, sha256 `07b2123e…40bd`, primera
+disponibilidad comprobada 2026-12-21T22:08:41Z por el scraper del CI) avanzó una semana a los 146 publicados sin cambiar
+ningún veredicto: 97 `CONTROL_ONLY`, 26 `PASS` y 19 `FAIL` (los FAIL siguen publicados como «Validación prospectiva NO
+superada»). Covid-19: emisión `2026-W49`. Base del paso siguiente (semana fuente 50):
+`planes/oneplus_actualizacion_2026-10-01/sesion_20261002T141558/ingestion_observado_W49/candidato_completo/`
+(sha256 `8f3317f49c57a790290fc8c6f846f3640fecd7a976c450af3fed9d6e514e8adc`). El expediente de COMIA 2027
+(`docs/paper_comia2027/`) sigue sellado al corte del boletín 48. Evidencia: `planes/boletin_2026_sem49_2026-12-21/`.
+
+## Paso semanal anterior: boletín 48, los 142 con veredicto final — 16-dic-2026
 
 Prevalece sobre la sección del boletín 47, cuya regla de FAIL publicable sigue vigente. El boletín 48
 (`2026_sem48.pdf`, sha256 `29be83f6…bc10`, primera disponibilidad comprobada 2026-12-15T11:33:30Z) completó las cuatro

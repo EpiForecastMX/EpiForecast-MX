@@ -1,0 +1,6 @@
+outs:
+- md5: d06f2da4704c2e20b3842e30ddb0914d.dir
+  size: 30860303
+  nfiles: 20
+  hash: md5
+  path: cancer_mama_c50_3e77a86287a0
