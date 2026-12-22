@@ -49,7 +49,7 @@ ningún veredicto: 97 `CONTROL_ONLY`, 26 `PASS` y 19 `FAIL` (los FAIL siguen pub
 superada»). Covid-19: emisión `2026-W49`. Base del paso siguiente (semana fuente 50):
 `planes/oneplus_actualizacion_2026-10-01/sesion_20261002T141558/ingestion_observado_W49/candidato_completo/`
 (sha256 `8f3317f49c57a790290fc8c6f846f3640fecd7a976c450af3fed9d6e514e8adc`). El expediente de COMIA 2027
-(`docs/paper_comia2027/`) sigue sellado al corte del boletín 48. Evidencia: `planes/boletin_2026_sem49_2026-12-21/`.
+(`docs/paper_comia2027/`) y el manuscrito pasaron al corte del boletín 49 (sombras con cinco semanas). Evidencia: `planes/boletin_2026_sem49_2026-12-21/`.
 
 ## Paso semanal anterior: boletín 48, los 142 con veredicto final — 16-dic-2026
 
