@@ -139,6 +139,26 @@
         "modified_utc": "2026-12-21T17:45:43+00:00"
       },
       "sha256": "07b2123ef2f2531c0ea27c1af3169694649da365dae421fd4be14128934c40bd"
+    },
+    {
+      "after_emission": {
+        "captured": true,
+        "created": true,
+        "first_available": true
+      },
+      "bytes": 1928943,
+      "captured_utc": "2026-12-29T16:48:58.483659+00:00",
+      "first_available_evidence": "Primera comprobación verificable propia: HTTP 200 de gob.mx (Date 2026-12-29T15:58:20Z, ETag 6b33b964-1d6eef, 1928943 bytes), descargado 2026-12-29T16:45:16Z con el mismo ETag; PDF50 sha256 b2c6b1d505cb7eddb1a555dc147dba1df9f161d22d7c41bf6f01fbccd9ecf8ec; evidencia /Users/haowei/Documents/Integrador/planes/boletin_2026_sem50_2026-12-29/fuente/DISPONIBILIDAD.json; CreationDate (28-dic 19:22Z) y Last-Modified (29-dic 13:45Z) no equivalen a disponibilidad",
+      "first_available_utc": "2026-12-29T15:58:20+00:00",
+      "name": "2026_sem50.pdf",
+      "pdf_metadata": {
+        "created_raw": "D:20261228132205-06'00'",
+        "created_utc": "2026-12-28T19:22:05+00:00",
+        "error": null,
+        "modified_raw": "D:20261228132205-06'00'",
+        "modified_utc": "2026-12-28T19:22:05+00:00"
+      },
+      "sha256": "b2c6b1d505cb7eddb1a555dc147dba1df9f161d22d7c41bf6f01fbccd9ecf8ec"
     }
   ],
   "disease_id": "cancer_ovario_c56",
