@@ -19,6 +19,13 @@ pronóstico publicado, reentrenó un release ni leyó un año de prueba.
 - Consecuencia para el expediente: el doble ciego exige anonimizar `epiforecast.mx`, el repositorio,
   el IMSS y la autocita del artículo de MICAI 2026 en la versión de envío.
 
+**Actualización del 29-dic-2026 (corte: boletín 50).** Por orden del autor, el expediente y el
+manuscrito pasan al boletín 50. Los veredictos no cambian; las sombras suman su sexta semana (dos en
+los seis retirados). Dos resultados sí cambian: S3 deja de mejorar en todos los productos (Holm
+p = 0.16; era 0.023) y lo publicado deja de mejorar en las bases (Holm p = 0.080; era 0.001). Quince
+padecimientos traen sólo guiones en ese boletín: la serie conserva el 0 impreso y
+`sombras_sin_guiones*.csv` repite la comparación sin esa semana, con las mismas conclusiones.
+
 **Actualización del 21-dic-2026 (corte: boletín 49).** Por orden del autor, el expediente y el
 manuscrito pasan al boletín 49. Los veredictos de cuatro semanas no cambian (ya estaban completos);
 cambian las sombras, que suman su quinta semana (dos en los seis retirados): en el boletín 49 el
@@ -191,7 +198,7 @@ Todas las cifras son de desarrollo y vienen de los archivos indicados (copias en
 - Lectura para el artículo: separar nivel y perfil es lo que hace robusto al método; el perfil
   puede excluir años de choque, el nivel no.
 
-### P5. Después de publicar, hasta el boletín 49 (`prospectivo/`)
+### P5. Después de publicar, hasta el boletín 50 (`prospectivo/`)
 
 - **Comprobación de cuatro semanas** (`veredictos.csv`, con el cambio frente al control y si pasa
   por alcance del gate): los 148 la completaron. De los 51 portafolios aceptados, 26 PASS y 25 FAIL;
@@ -202,10 +209,13 @@ Todas las cifras son de desarrollo y vienen de los archivos indicados (copias en
     del 48 siguen publicados con rótulo (`fail_publicados`, columna `publicado_al_corte`).
   - Asma es PASS con una semana (W42) cuyo boletín ya era público al emitir.
 - **Sombras congeladas el 22-nov** (`sombras.csv`, `sombras_pruebas.csv`; S1, S2 y S3 en el artículo
-  son v2, v3 y v4): cinco semanas (dos en los seis retirados), 148 padecimientos. Cambio mediano del
-  sMAPE nacional frente al control: v2 0.0 %, v3 −7.6 % (IC de −17.9 a 0.0; Holm p = 0.002) y v4
-  −10.8 % (de −18.6 a −7.7; p < 0.001). En el sMAPE de bases, v2 y v3 son peores y v4 no difiere
-  (p = 0.68); en todos los productos, v4 mejora (Holm p = 0.023).
+  son v2, v3 y v4): seis semanas (dos en los seis retirados), 148 padecimientos. Cambio mediano del
+  sMAPE nacional frente al control: v2 0.0 % (Holm p = 0.073), v3 −9.8 % (IC de −13.8 a −0.8; Holm
+  p = 0.003) y v4 −12.5 % (de −16.5 a −6.5; p < 0.001). En el sMAPE de bases, v2 y v3 son peores y v4
+  no difiere (p = 0.46); en todos los productos, v2 y v3 son peores y v4 no difiere (p = 0.16).
+  - Lo publicado: sin cambio nacional (p = 0.97) ni claro en las bases (p = 0.080); mejor en todos
+    los productos (p < 0.001).
+  - Sin las semanas en guion (`sombras_sin_guiones_pruebas.csv`) ninguna conclusión cambia.
   - Holm se aplica por métrica sobre cuatro comparaciones (las tres sombras y lo publicado).
 
 ## 5. Lo que no se puede afirmar
@@ -215,7 +225,7 @@ Todas las cifras son de desarrollo y vienen de los archivos indicados (copias en
 - Que los motores de la ronda 2 o los «top3» sean superiores fuera de muestra: se construyeron
   después de ver la ronda 1 en los mismos pliegues (familia exploratoria).
 - Que la evidencia prospectiva sea concluyente: son cuatro semanas por padecimiento en el
-  gate y cinco en las sombras. Alcanza para reportar veredictos, no para adoptar una sombra.
+  gate y seis en las sombras. Alcanza para reportar veredictos, no para adoptar una sombra.
 - Que la prueba única de 2025 esté impuesta por código: hoy es un procedimiento con registro
   auditado (la selección congelada sí la exige el código).
 - Diebold-Mariano: se retiró, porque con un solo origen la serie de pérdidas mezcla horizontes.
@@ -274,7 +284,7 @@ hiperparámetros, epidemiología y MLOps con revisión adversarial para COMIA.
 
 1. Convocatoria confirmada (encabezado). Decidir idioma (inglés para CCIS) y preparar una versión
    anonimizada para el doble ciego antes del 17 de enero de 2027.
-2. Acumular de 4 a 8 boletines de las sombras v2, v3 y v4 (van cinco: 45 a 49) y refrescar P5 antes del
+2. Acumular de 4 a 8 boletines de las sombras v2, v3 y v4 (van seis: 45 a 50) y refrescar P5 antes del
    envío con `make paper-comia` (actualizar `BOLETIN` en el script).
 3. Sensibilidad sin 2020–2021: hecha (P4).
 4. Medir las revisiones del boletín para una misma semana en boletines sucesivos.
