@@ -50,8 +50,10 @@ emisión `2026-W50`. **Quince cuadros de vigilancia especial** (tuberculosis, VI
 coqueluchoide, ESAVI y otros) traen guion en las 32 entidades y el mismo acumulado que el boletín 49, como en los cierres de
 2021 a 2025: se conserva lo impreso (0 en la serie), sin imputar ni excluir, y el sitio lo avisa en el radar, la portada, las 15 fichas y
 el EpiBot (`scripts/radar_sin_avance.mjs` del Dashboard, que lo pone y lo quita solo cada semana). El EpiBot calcula sólo hasta
-la última semana con cifra (`epibot/js/sin_cifra.js`), pero **sólo mientras dura el aviso**: antes de integrar el boletín 51 hay
-que guardar esas semanas de forma persistente, porque al volver la cifra el 0 de la semana 50 entraría otra vez en sus cuentas. Base del paso siguiente
+la última semana con cifra (`epibot/js/sin_cifra.js`). Esas semanas quedan **guardadas por fecha** en
+`epibot/js/aviso_semana.js`, que el mismo guion genera con el histórico del radar: no se borran cuando la cifra vuelve, si quedan
+menos de diez cuadros detenidos o si cambia el año. Una semana detenida nueva sólo se marca si el paro empezó con diez
+categorías o más en el mismo boletín; los episodios de 2021 a 2025 no se tocan. Base del paso siguiente
 (semana fuente 51): `planes/oneplus_actualizacion_2026-10-01/sesion_20261002T141558/ingestion_observado_W50/candidato_completo/`
 (sha256 `24f5b2def5dd87a8084b17fe79f622e53286ba45aaada4af82a1b9ac90b87ba8`). El expediente de COMIA 2027 sigue sellado al
 corte del boletín 49. Evidencia: `planes/boletin_2026_sem50_2026-12-29/`.
