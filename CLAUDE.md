@@ -48,8 +48,10 @@ disponibilidad comprobada 2026-12-29T15:58:20Z) avanzó una semana a los 146 pub
 `CONTROL_ONLY`, 26 `PASS` y 19 `FAIL` (los FAIL siguen publicados como «Validación prospectiva NO superada»). Covid-19:
 emisión `2026-W50`. **Quince cuadros de vigilancia especial** (tuberculosis, VIH, sífilis congénita, tos ferina,
 coqueluchoide, ESAVI y otros) traen guion en las 32 entidades y el mismo acumulado que el boletín 49, como en los cierres de
-2021 a 2025: se conserva lo impreso (0 en la serie), sin imputar ni excluir, y el sitio lo avisa en el radar, las 15 fichas y
-el EpiBot (`scripts/radar_sin_avance.mjs` del Dashboard, que lo pone y lo quita solo cada semana). Base del paso siguiente
+2021 a 2025: se conserva lo impreso (0 en la serie), sin imputar ni excluir, y el sitio lo avisa en el radar, la portada, las 15 fichas y
+el EpiBot (`scripts/radar_sin_avance.mjs` del Dashboard, que lo pone y lo quita solo cada semana). El EpiBot calcula sólo hasta
+la última semana con cifra (`epibot/js/sin_cifra.js`), pero **sólo mientras dura el aviso**: antes de integrar el boletín 51 hay
+que guardar esas semanas de forma persistente, porque al volver la cifra el 0 de la semana 50 entraría otra vez en sus cuentas. Base del paso siguiente
 (semana fuente 51): `planes/oneplus_actualizacion_2026-10-01/sesion_20261002T141558/ingestion_observado_W50/candidato_completo/`
 (sha256 `24f5b2def5dd87a8084b17fe79f622e53286ba45aaada4af82a1b9ac90b87ba8`). El expediente de COMIA 2027 sigue sellado al
 corte del boletín 49. Evidencia: `planes/boletin_2026_sem50_2026-12-29/`.

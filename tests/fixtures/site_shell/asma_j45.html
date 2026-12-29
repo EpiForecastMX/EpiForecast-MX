@@ -114,7 +114,7 @@
     <div class="wrap">
       <div class="label">Explorador</div>
       <h2>Pronóstico congelado frente a lo observado</h2>
-      <p>Elige una geografía y un sexo. La línea gris es lo observado en el boletín; la línea verde discontinua, el pronóstico emitido con datos hasta la semana de origen. La franja sombreada marcará las semanas del pronóstico que <strong>ya se observaron</strong>; ahí se medirá el desempeño fuera de muestra.</p>
+      <p>Elige una geografía y un sexo. La línea gris es lo observado en el boletín; la línea verde discontinua, el pronóstico emitido con datos hasta la semana de origen. La franja sombreada marca las semanas del pronóstico que <strong>ya se observaron</strong>; ahí se mide el desempeño fuera de muestra.</p>
 
       <div class="controls">
         <label class="ctl">
@@ -158,7 +158,7 @@
     <div class="wrap">
       <div class="label">Por entidad</div>
       <h2>Las 32 entidades</h2>
-      <p>Serie General de cada entidad. El sMAPE fuera de muestra se calcula sólo sobre las semanas posteriores al origen con dato observado, así que estará vacío hasta que lleguen. Un sesgo negativo indica que el pronóstico quedó por debajo de lo observado. Las entidades van de más a menos casos. Haz clic en una fila, o elígela con el teclado, para verla en el explorador.</p>
+      <p>Serie General de cada entidad. El sMAPE fuera de muestra se calcula sólo sobre las semanas posteriores al origen con dato observado. Un sesgo negativo indica que el pronóstico quedó por debajo de lo observado. Las entidades van de más a menos casos. Haz clic en una fila, o elígela con el teclado, para verla en el explorador.</p>
       <div class="table-scroll">
         <table>
           <thead><tr><th>Entidad</th><th>Motor</th><th>sMAPE</th><th>Sesgo</th><th>Observado</th><th>Pronosticado</th></tr></thead>
@@ -177,7 +177,7 @@
         <div class="step"><div class="n">01 · Datos</div><h4>Cuadro 13.3 del boletín</h4><p>La serie semanal de asma por entidad y sexo se extrae del Boletín Epidemiológico del SINAVE desde 2014. Los totales por sexo se reconcilian para que hombres más mujeres sumen exactamente el total.</p></div>
         <div class="step"><div class="n">02 · Modelos</div><h4>64 modelos, uno por serie base</h4><p>Cada combinación de entidad y sexo (32 × 2) tiene su propio modelo. Las <span id="mtProducts">111</span> series publicadas (entidades, regiones y nacional, en general, hombres y mujeres) se derivan sumando esas 64 bases, nunca se modelan por separado.</p></div>
         <div class="step"><div class="n">03 · Selección</div><h4>Validación cruzada rolling-origin</h4><p>El motor de cada serie se eligió con la política <code>rolling_cv_baja_incidencia_v1</code>: cuatro años de pliegues temporales de 52 semanas en los que el modelo nunca ve el periodo que pronostica. Compiten sólo los cinco motores estacionales, porque el motor ETS no produjo un pronóstico utilizable en dos ajustes de Tlaxcala. El portafolio combina <span id="mtEngines">varios motores</span>.</p></div>
-        <div class="step"><div class="n">04 · Validación prospectiva</div><h4>Regla fijada antes de ver los datos</h4><p>La regla se fijó antes de registrar la primera semana observada, sobre las cuatro semanas siguientes al origen (W42 a W45 de 2026), comparando con un control estacional. El boletín de la W42 ya era público al emitir, así que sólo W43 a W45 son prospectivas respecto de la información. El estado actual es <strong id="mtVerdict">en curso</strong>, con <span id="mtWeeks">0 de 4</span> semanas observadas. Hasta completarlas no se afirma que haya superado la validación.</p></div>
+        <div class="step"><div class="n">04 · Validación prospectiva</div><h4>Regla fijada antes de ver los datos</h4><p>La regla se fijó antes de registrar la primera semana observada, sobre las cuatro semanas siguientes al origen (W42 a W45 de 2026), comparando con un control estacional. El boletín de la W42 ya era público al emitir, así que sólo W43 a W45 son prospectivas respecto de la información. El estado actual es <strong id="mtVerdict">en curso</strong>, con <span id="mtWeeks">0 de 4</span> semanas observadas. Con las semanas completas, superó la validación.</p></div>
       </div>
       <div class="callout">
         <h3>Qué significa y qué no</h3>
