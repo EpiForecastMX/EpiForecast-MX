@@ -260,6 +260,15 @@
       "sha256": "07b2123ef2f2531c0ea27c1af3169694649da365dae421fd4be14128934c40bd",
       "bytes": 2101645,
       "last_modified": "Mon, 21 Dec 2026 21:06:27 GMT"
+    },
+    "2026-50": {
+      "url": "https://www.gob.mx/cms/uploads/attachment/file/1122895/Boletin-5026.pdf",
+      "filename": "2026_sem50.pdf",
+      "first_seen_at": "2026-12-29T21:20:41.146917+00:00",
+      "downloaded_at": "2026-12-29T21:20:41.370720+00:00",
+      "sha256": "b2c6b1d505cb7eddb1a555dc147dba1df9f161d22d7c41bf6f01fbccd9ecf8ec",
+      "bytes": 1928943,
+      "last_modified": "Tue, 29 Dec 2026 13:45:08 GMT"
     }
   }
 }
