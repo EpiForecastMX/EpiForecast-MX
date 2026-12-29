@@ -57,8 +57,8 @@ la última semana con cifra (`epibot/js/sin_cifra.js`). Esas semanas quedan **gu
 menos de diez cuadros detenidos o si cambia el año. Una semana detenida nueva sólo se marca si el paro empezó con diez
 categorías o más en el mismo boletín; los episodios de 2021 a 2025 no se tocan. Base del paso siguiente
 (semana fuente 51): `planes/oneplus_actualizacion_2026-10-01/sesion_20261002T141558/ingestion_observado_W50/candidato_completo/`
-(sha256 `24f5b2def5dd87a8084b17fe79f622e53286ba45aaada4af82a1b9ac90b87ba8`). El expediente de COMIA 2027 sigue sellado al
-corte del boletín 49. Evidencia: `planes/boletin_2026_sem50_2026-12-29/`.
+(sha256 `24f5b2def5dd87a8084b17fe79f622e53286ba45aaada4af82a1b9ac90b87ba8`). El expediente de COMIA 2027 pasó al
+corte del boletín 50 (sombras con seis semanas y sensibilidad a los guiones). Evidencia: `planes/boletin_2026_sem50_2026-12-29/`.
 
 ## Paso semanal anterior: boletín 49 — 21-dic-2026
 

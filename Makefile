@@ -441,6 +441,7 @@ banco-optuna:
 .PHONY: paper-comia
 paper-comia:
 	$(PYTHON) -m scripts.paper_comia_prospectivo
+	$(PYTHON) -m scripts.paper_comia_guiones
 	$(PYTHON) -m scripts.paper_comia_paquete
 
 ## Rescate de controles: compuerta completa del naive coherente en desarrollo (no publica)
