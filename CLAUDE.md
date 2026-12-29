@@ -41,7 +41,20 @@ Dashboard (sección `#registro`, pie, portada y EpiBot); el fixture del shell se
 
 # CLAUDE.md: Guia de Desarrollo EpiForecast-MX
 
-## Paso semanal vigente: boletín 49 — 21-dic-2026
+## Paso semanal vigente: boletín 50 — 29-dic-2026
+
+Prevalece sobre la sección del boletín 49. El boletín 50 (`2026_sem50.pdf`, sha256 `b2c6b1d5…ecf8ec`, primera
+disponibilidad comprobada 2026-12-29T15:58:20Z) avanzó una semana a los 146 publicados sin cambiar ningún veredicto: 97
+`CONTROL_ONLY`, 26 `PASS` y 19 `FAIL` (los FAIL siguen publicados como «Validación prospectiva NO superada»). Covid-19:
+emisión `2026-W50`. **Quince cuadros de vigilancia especial** (tuberculosis, VIH, sífilis congénita, tos ferina,
+coqueluchoide, ESAVI y otros) traen guion en las 32 entidades y el mismo acumulado que el boletín 49, como en los cierres de
+2021 a 2025: se conserva lo impreso (0 en la serie), sin imputar ni excluir, y el sitio lo avisa en el radar, las 15 fichas y
+el EpiBot (`scripts/radar_sin_avance.mjs` del Dashboard, que lo pone y lo quita solo cada semana). Base del paso siguiente
+(semana fuente 51): `planes/oneplus_actualizacion_2026-10-01/sesion_20261002T141558/ingestion_observado_W50/candidato_completo/`
+(sha256 `24f5b2def5dd87a8084b17fe79f622e53286ba45aaada4af82a1b9ac90b87ba8`). El expediente de COMIA 2027 sigue sellado al
+corte del boletín 49. Evidencia: `planes/boletin_2026_sem50_2026-12-29/`.
+
+## Paso semanal anterior: boletín 49 — 21-dic-2026
 
 Prevalece sobre la sección del boletín 48. El boletín 49 (`2026_sem49.pdf`, sha256 `07b2123e…40bd`, primera
 disponibilidad comprobada 2026-12-21T22:08:41Z por el scraper del CI) avanzó una semana a los 146 publicados sin cambiar
