@@ -1,0 +1,6 @@
+outs:
+- md5: c8459c05e1963daecda05be938184980.dir
+  size: 10825424
+  nfiles: 20
+  hash: md5
+  path: cancer_colon_c18_c4567bbb64cb

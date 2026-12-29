@@ -1,0 +1,6 @@
+outs:
+- md5: 3865d7b3dc2038909f6934f2eabe7c86.dir
+  size: 11519278
+  nfiles: 20
+  hash: md5
+  path: cancer_higado_c22_26ffa609c1f6

@@ -1,0 +1,6 @@
+outs:
+- md5: 983ece2189621d3f656f7fb2d0fe0eb8.dir
+  size: 11923361
+  nfiles: 20
+  hash: md5
+  path: cancer_encefalo_c70_f158348937a2
